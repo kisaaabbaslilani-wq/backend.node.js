@@ -1,0 +1,3001 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model adhoc_users {
+  id         Int       @id @default(autoincrement()) @db.UnsignedInt
+  request_id String    @db.Char(36)
+  name       String    @db.VarChar(50)
+  email      String?   @db.VarChar(150)
+  mobile     String?   @db.VarChar(14)
+  active     Boolean   @default(true)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([request_id], map: "adhoc_users_request_id_foreign")
+}
+
+model adhocs {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model admin_details {
+  id                  String    @id @db.Char(36)
+  user_id             Int       @db.UnsignedInt
+  service_location_id String?   @db.Char(36)
+  first_name          String
+  last_name           String?
+  address             String?   @db.Text
+  country             Int?      @db.UnsignedInt
+  state               String?   @db.VarChar(50)
+  city                String?   @db.VarChar(50)
+  active              Boolean   @default(false)
+  pincode             Int?
+  email               String    @db.VarChar(150)
+  mobile              String    @unique(map: "admin_details_mobile_unique") @db.VarChar(14)
+  created_by          Int?      @db.UnsignedInt
+  category_type       String?   @db.LongText
+  created_at          DateTime? @db.Timestamp(0)
+  updated_at          DateTime? @db.Timestamp(0)
+  deleted_at          DateTime? @db.Timestamp(0)
+
+  @@index([service_location_id], map: "admin_details_service_location_id_foreign")
+  @@index([user_id], map: "admin_details_user_id_foreign")
+}
+
+model admin_notifications {
+  id                String    @id @db.Char(36)
+  title             String
+  url               String
+  notification_type String
+  is_read           Boolean
+  user_id           Int       @db.UnsignedInt
+  created_at        DateTime? @db.Timestamp(0)
+  updated_at        DateTime? @db.Timestamp(0)
+
+  @@index([user_id], map: "admin_notifications_user_id_foreign")
+}
+
+model agents {
+  id              BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id         Int           @unique(map: "agents_user_id_unique") @db.UnsignedInt
+  status          agents_status @default(active)
+  total_users     Int           @default(0)
+  total_drivers   Int           @default(0)
+  points          Decimal       @default(0.00) @db.Decimal(10, 2)
+  commission_rate Decimal       @default(0.00) @db.Decimal(5, 2)
+  kpi_data        String?       @db.LongText
+  last_activity   DateTime?     @db.Timestamp(0)
+  created_at      DateTime?     @db.Timestamp(0)
+  updated_at      DateTime?     @db.Timestamp(0)
+  deleted_at      DateTime?     @db.Timestamp(0)
+}
+
+model airports {
+  id                  String                       @id @db.Char(36)
+  service_location_id String                       @db.Char(36)
+  name                String
+  coordinates         Unsupported("multipolygon")?
+  lat                 Float?
+  lng                 Float?
+  airport_surge_fee   Float                        @default(0.00)
+  company_key         String?
+  active              Boolean                      @default(true)
+  created_at          DateTime?                    @db.Timestamp(0)
+  updated_at          DateTime?                    @db.Timestamp(0)
+
+  @@index([service_location_id], map: "airports_service_location_id_foreign")
+}
+
+model banner_images {
+  id         String    @id @db.Char(36)
+  image      String?
+  active     Boolean   @default(true)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model bonus_rules {
+  id               BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  rule_name        String                 @unique(map: "bonus_rules_rule_name_unique")
+  bonus_type       bonus_rules_bonus_type
+  bonus_value      Decimal                @db.Decimal(10, 2)
+  goal_rides       Int
+  eligibility_days Int
+  is_active        Boolean
+  created_at       DateTime?              @db.Timestamp(0)
+  updated_at       DateTime?              @db.Timestamp(0)
+}
+
+model bonus_tracking {
+  id              BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id         BigInt                    @db.UnsignedBigInt
+  bonus_rules_id  Int
+  bonus_type      bonus_tracking_bonus_type @default(cash)
+  rides_completed Int                       @default(0)
+  target_rides    Int                       @default(20)
+  start_date      DateTime                  @db.DateTime(0)
+  end_date        DateTime                  @db.DateTime(0)
+  status          bonus_tracking_status?    @default(in_progress)
+  payout_amount   Decimal?                  @db.Decimal(10, 2)
+  created_at      DateTime?                 @db.Timestamp(0)
+  updated_at      DateTime?                 @db.Timestamp(0)
+}
+
+model cancellation_reason_translations {
+  id                     Int       @id @default(autoincrement()) @db.UnsignedInt
+  cancellation_reason_id String    @db.Char(36)
+  name                   String
+  locale                 String
+  created_at             DateTime? @db.Timestamp(0)
+  updated_at             DateTime? @db.Timestamp(0)
+
+  @@index([cancellation_reason_id], map: "cancellation_reason_translations_cancellation_reason_id_foreign")
+}
+
+model cancellation_reasons {
+  id                  String                                @id @db.Char(36)
+  company_key         String?
+  user_type           cancellation_reasons_user_type
+  transport_type      cancellation_reasons_transport_type?
+  payment_type        cancellation_reasons_payment_type
+  arrival_status      cancellation_reasons_arrival_status
+  reason              String                                @db.Text
+  translation_dataset String?                               @db.Text
+  compensate_from     cancellation_reasons_compensate_from?
+  active              Boolean                               @default(true)
+  created_at          DateTime?                             @db.Timestamp(0)
+  updated_at          DateTime?                             @db.Timestamp(0)
+  deleted_at          DateTime?                             @db.Timestamp(0)
+}
+
+model car_makes {
+  id               Int                         @id @default(autoincrement()) @db.UnsignedInt
+  name             String?
+  vehicle_make_for car_makes_vehicle_make_for?
+  transport_type   car_makes_transport_type?
+  active           Boolean                     @default(true)
+  created_at       DateTime?                   @db.Timestamp(0)
+  updated_at       DateTime?                   @db.Timestamp(0)
+}
+
+model car_models {
+  id         Int       @id @default(autoincrement()) @db.UnsignedInt
+  make_id    Int       @db.UnsignedInt
+  name       String?
+  active     Boolean   @default(true)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([make_id], map: "car_models_make_id_foreign")
+}
+
+model card_info {
+  id            String    @id @db.Char(36)
+  customer_id   String
+  merchant_id   String
+  card_token    String
+  valid_through String
+  last_number   Int
+  card_type     String
+  user_id       Int       @db.UnsignedInt
+  is_default    Boolean   @default(false)
+  user_role     String?
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+  deleted_at    DateTime? @db.Timestamp(0)
+
+  @@index([user_id], map: "card_info_user_id_foreign")
+}
+
+model chat {
+  id         String    @id @db.Char(36)
+  user_id    Int
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model chat_messages {
+  id           BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  chat_id      String    @db.Char(36)
+  from_id      Int
+  to_id        Int
+  message      String?   @db.Text
+  image_status Int       @default(0)
+  image_url    String?   @db.LongText
+  unseen_count Int       @default(0)
+  created_at   DateTime? @db.Timestamp(0)
+  updated_at   DateTime? @db.Timestamp(0)
+
+  @@index([chat_id], map: "chat_messages_chat_id_foreign")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model chats {
+  id         String    @id @db.Char(36)
+  message    String
+  from_type  Int
+  request_id String    @db.Char(36)
+  user_id    Int       @db.UnsignedInt
+  delivered  Boolean   @default(false)
+  seen       Int       @default(0)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([request_id], map: "chats_request_id_foreign")
+  @@index([user_id], map: "chats_user_id_foreign")
+}
+
+model cities {
+  id            String  @id @db.Char(36)
+  slug          String  @unique(map: "cities_slug_unique") @db.VarChar(50)
+  name          String  @db.VarChar(50)
+  alias         String? @db.VarChar(50)
+  display_order Int?    @db.UnsignedInt
+  active        Boolean @default(true)
+  state_id      String  @db.Char(36)
+
+  @@index([state_id], map: "cities_state_id_index")
+}
+
+model companies {
+  id          String    @id @db.Char(36)
+  admin_id    Int       @db.UnsignedInt
+  name        String
+  owner_name  String
+  vat_number  String?
+  mobile      String
+  landline    String?   @db.VarChar(14)
+  email       String    @db.VarChar(150)
+  address     String?   @db.VarChar(500)
+  postal_code String?   @db.VarChar(500)
+  state       String?   @db.VarChar(50)
+  city        String?   @db.VarChar(50)
+  country     Int       @db.UnsignedInt
+  icon        String?
+  active      Boolean   @default(true)
+  created_at  DateTime? @db.Timestamp(0)
+  updated_at  DateTime? @db.Timestamp(0)
+  deleted_at  DateTime? @db.Timestamp(0)
+
+  @@index([admin_id], map: "companies_admin_id_foreign")
+  @@index([country], map: "companies_country_foreign")
+}
+
+model complaint_title_translations {
+  id                 Int       @id @default(autoincrement()) @db.UnsignedInt
+  complaint_title_id String    @db.Char(36)
+  name               String
+  locale             String
+  created_at         DateTime? @db.Timestamp(0)
+  updated_at         DateTime? @db.Timestamp(0)
+
+  @@index([complaint_title_id], map: "complaint_title_translations_complaint_title_id_foreign")
+}
+
+model complaint_titles {
+  id                  String                     @id @db.Char(36)
+  company_key         String?
+  user_type           complaint_titles_user_type
+  complaint_type      String                     @default("dispute")
+  title               String                     @db.Text
+  translation_dataset String?                    @db.Text
+  active              Boolean                    @default(true)
+  created_at          DateTime?                  @db.Timestamp(0)
+  updated_at          DateTime?                  @db.Timestamp(0)
+  deleted_at          DateTime?                  @db.Timestamp(0)
+}
+
+model complaints {
+  id                 String    @id @db.Char(36)
+  user_id            Int?      @db.UnsignedInt
+  driver_id          Int?      @db.UnsignedInt
+  owner_id           String?   @db.Char(36)
+  request_id         String?   @db.Char(36)
+  complaint_type     String    @default("general")
+  complaint_title_id String    @db.Char(36)
+  description        String    @db.LongText
+  status             String
+  created_at         DateTime? @db.Timestamp(0)
+  updated_at         DateTime? @db.Timestamp(0)
+  deleted_at         DateTime? @db.Timestamp(0)
+
+  @@index([complaint_title_id], map: "complaints_complaint_title_id_foreign")
+  @@index([driver_id], map: "complaints_driver_id_foreign")
+  @@index([owner_id], map: "complaints_owner_id_foreign")
+  @@index([user_id], map: "complaints_user_id_foreign")
+}
+
+model conversations {
+  id         String    @id @db.Char(36)
+  user_id    Int?      @db.UnsignedInt
+  admin_id   String?   @db.Char(36)
+  subject    String?
+  is_closed  Boolean   @default(false)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([admin_id], map: "conversations_admin_id_foreign")
+  @@index([user_id], map: "conversations_user_id_foreign")
+}
+
+model countries {
+  id              Int       @id @default(autoincrement()) @db.UnsignedInt
+  name            String    @db.VarChar(255)
+  dial_code       String    @db.VarChar(255)
+  dial_min_length Int       @default(0)
+  dial_max_length Int       @default(0)
+  code            String?   @db.VarChar(255)
+  currency_name   String?
+  currency_code   String?
+  currency_symbol String?
+  flag            String?   @db.VarChar(255)
+  active          Boolean   @default(true)
+  created_at      DateTime? @db.Timestamp(0)
+  updated_at      DateTime? @db.Timestamp(0)
+}
+
+model developers {
+  id         String          @id @db.Char(36)
+  user_id    Int             @db.UnsignedInt
+  first_name String
+  last_name  String?
+  address    String?         @db.Text
+  country    Int             @db.UnsignedInt
+  state      String?         @db.VarChar(50)
+  city       String?         @db.VarChar(50)
+  pincode    Int
+  email      String          @db.VarChar(150)
+  mobile     String          @unique(map: "developers_mobile_unique") @db.VarChar(14)
+  team       developers_team
+  created_at DateTime?       @db.Timestamp(0)
+  updated_at DateTime?       @db.Timestamp(0)
+
+  @@index([user_id], map: "developers_user_id_foreign")
+}
+
+model dispatcher_location {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  title      String?
+  place_id   String?
+  address    String?
+  latitude   Float?
+  longitude  Float?
+  is_airport Boolean   @default(false)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model distance_matrixes {
+  id                    Int       @id @default(autoincrement()) @db.UnsignedInt
+  origin_addresses      String
+  origin_lat            Float     @default(0.00000000)
+  origin_lng            Float     @default(0.00000000)
+  destination_addresses String
+  destination_lat       Float     @default(0.00000000)
+  destination_lng       Float     @default(0.00000000)
+  distance              String
+  duration              String
+  json_result           String    @db.Text
+  created_at            DateTime? @db.Timestamp(0)
+  updated_at            DateTime? @db.Timestamp(0)
+}
+
+model driver_availabilities {
+  id         Int       @id @default(autoincrement()) @db.UnsignedInt
+  driver_id  Int       @db.UnsignedInt
+  is_online  Boolean
+  online_at  DateTime? @db.Timestamp(0)
+  offline_at DateTime? @db.Timestamp(0)
+  duration   Float     @default(0.00)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model driver_bank_infos {
+  id         String    @id @db.Char(36)
+  driver_id  Int       @db.UnsignedInt
+  method_id  Int       @db.UnsignedInt
+  field_id   Int       @db.UnsignedInt
+  value      String?
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([driver_id], map: "driver_bank_infos_driver_id_foreign")
+  @@index([field_id], map: "driver_bank_infos_field_id_foreign")
+  @@index([method_id], map: "driver_bank_infos_method_id_foreign")
+}
+
+model driver_details {
+  id                  String    @id @db.Char(36)
+  driver_id           Int       @db.UnsignedInt
+  latitude            Float?
+  longitude           Float?
+  bearing             Float?
+  is_socket_connected Boolean   @default(false)
+  current_zone        String?   @db.Char(36)
+  rating              Float     @default(0.00)
+  rated_by            Int       @default(0)
+  is_company_driver   Boolean   @default(false)
+  company             String?   @db.Char(36)
+  created_at          DateTime? @db.Timestamp(0)
+  updated_at          DateTime? @db.Timestamp(0)
+  deleted_at          DateTime? @db.Timestamp(0)
+
+  @@index([company], map: "driver_details_company_foreign")
+  @@index([current_zone], map: "driver_details_current_zone_foreign")
+  @@index([driver_id], map: "driver_details_driver_id_foreign")
+}
+
+model driver_documents {
+  id              String    @id @db.Char(36)
+  driver_id       Int       @db.UnsignedInt
+  document_id     Int       @db.UnsignedInt
+  image           String
+  back_image      String?
+  identify_number String?
+  expiry_date     DateTime? @db.Date
+  comment         String?   @db.Text
+  document_status Int       @default(2)
+  created_at      DateTime? @db.Timestamp(0)
+  updated_at      DateTime? @db.Timestamp(0)
+  deleted_at      DateTime? @db.Timestamp(0)
+
+  @@index([document_id], map: "driver_documents_document_id_foreign")
+  @@index([driver_id], map: "driver_documents_driver_id_foreign")
+}
+
+model driver_enabled_routes {
+  id              Int       @id @default(autoincrement()) @db.UnsignedInt
+  driver_id       Int       @db.UnsignedInt
+  current_lat     Float?
+  current_lng     Float?
+  current_address String?
+  created_at      DateTime? @db.Timestamp(0)
+  updated_at      DateTime? @db.Timestamp(0)
+
+  @@index([driver_id], map: "driver_enabled_routes_driver_id_foreign")
+}
+
+model driver_incentive_histories {
+  id         String                          @id @db.Char(36)
+  driver_id  Int                             @db.UnsignedInt
+  ride_count Int?
+  amount     Float                           @default(0.00)
+  mode       driver_incentive_histories_mode @default(daily)
+  date       DateTime                        @default(now()) @db.Timestamp(0)
+  created_at DateTime?                       @db.Timestamp(0)
+  updated_at DateTime?                       @db.Timestamp(0)
+
+  @@index([driver_id], map: "driver_incentive_histories_driver_id_foreign")
+}
+
+model driver_level_details {
+  id              String    @id @db.Char(36)
+  driver_id       Int       @db.UnsignedInt
+  level_id        String    @db.Char(36)
+  level           Int       @db.UnsignedInt
+  amount_rewarded Boolean   @default(false)
+  ride_rewarded   Boolean   @default(false)
+  created_at      DateTime? @db.Timestamp(0)
+  updated_at      DateTime? @db.Timestamp(0)
+
+  @@index([driver_id], map: "driver_level_details_driver_id_foreign")
+  @@index([level_id], map: "driver_level_details_level_id_foreign")
+}
+
+model driver_level_ups {
+  id                          String    @id @db.Char(36)
+  zone_type_id                String?   @db.Char(36)
+  level                       Int
+  name                        String
+  reward_type                 String?
+  reward                      Float     @default(0.00)
+  is_min_ride_complete        Boolean   @default(false)
+  min_ride_count              Int?
+  ride_points                 Float     @default(0.00)
+  is_min_ride_amount_complete Boolean   @default(false)
+  min_ride_amount             Int?
+  amount_points               Float     @default(0.00)
+  image                       String?
+  created_at                  DateTime? @db.Timestamp(0)
+  updated_at                  DateTime? @db.Timestamp(0)
+
+  @@index([zone_type_id], map: "driver_level_ups_zone_type_id_foreign")
+}
+
+model driver_needed_documents {
+  id                         Int                                   @id @default(autoincrement()) @db.UnsignedInt
+  name                       String
+  document_name_front        String?
+  document_name_back         String?
+  doc_type                   String                                @default("image")
+  has_identify_number        Boolean                               @default(false)
+  identify_number_locale_key String?
+  account_type               driver_needed_documents_account_type?
+  image_type                 String?
+  is_editable                Boolean                               @default(true)
+  has_expiry_date            Boolean                               @default(false)
+  is_required                Boolean                               @default(true)
+  active                     Boolean                               @default(false)
+  created_at                 DateTime?                             @db.Timestamp(0)
+  updated_at                 DateTime?                             @db.Timestamp(0)
+}
+
+model driver_privileged_vehicles {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  owner_id   String    @db.Char(36)
+  driver_id  Int       @db.UnsignedInt
+  fleet_id   String    @db.Char(36)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([driver_id], map: "driver_privileged_vehicles_driver_id_foreign")
+  @@index([fleet_id], map: "driver_privileged_vehicles_fleet_id_foreign")
+  @@index([owner_id], map: "driver_privileged_vehicles_owner_id_foreign")
+}
+
+model driver_rejected_requests {
+  id              Int       @id @default(autoincrement()) @db.UnsignedInt
+  request_id      String    @db.Char(36)
+  driver_id       Int       @db.UnsignedInt
+  is_after_accept Boolean   @default(false)
+  reason          String?   @db.Char(36)
+  custom_reason   String?
+  created_at      DateTime? @db.Timestamp(0)
+  updated_at      DateTime? @db.Timestamp(0)
+
+  @@index([driver_id], map: "driver_rejected_requests_driver_id_foreign")
+  @@index([request_id], map: "driver_rejected_requests_request_id_foreign")
+}
+
+model driver_subscriptions {
+  id                String                                 @id @db.Char(36)
+  driver_id         Int                                    @db.UnsignedInt
+  transaction_id    String
+  subscription_type driver_subscriptions_subscription_type
+  active            Boolean                                @default(true)
+  paid_amount       Float
+  expired_at        DateTime                               @default(now()) @db.Timestamp(0)
+  created_at        DateTime?                              @db.Timestamp(0)
+  updated_at        DateTime?                              @db.Timestamp(0)
+
+  @@index([driver_id], map: "driver_subscriptions_driver_id_foreign")
+}
+
+model driver_vehicle_types {
+  id             Int       @id @default(autoincrement()) @db.UnsignedInt
+  driver_id      Int       @db.UnsignedInt
+  vehicle_type   String?   @db.Char(36)
+  signed_vehicle Boolean   @default(true)
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+
+  @@index([driver_id], map: "driver_vehicle_types_driver_id_foreign")
+  @@index([vehicle_type], map: "driver_vehicle_types_vehicle_type_foreign")
+}
+
+model driver_wallet {
+  id             String    @id @db.Char(36)
+  user_id        Int       @db.UnsignedInt
+  amount_added   Float     @default(0.00)
+  amount_balance Float     @default(0.00)
+  amount_spent   Float     @default(0.00)
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+
+  @@index([user_id], map: "driver_wallet_user_id_foreign")
+}
+
+model driver_wallet_history {
+  id             String    @id @db.Char(36)
+  user_id        Int       @db.UnsignedInt
+  card_id        String?   @db.Char(36)
+  request_id     String?   @db.Char(36)
+  refferal_code  String?
+  transaction_id String?
+  amount         Float     @default(0.00)
+  conversion     String?
+  merchant       String?
+  remarks        String?
+  is_credit      Boolean   @default(false)
+  admin_id       String?   @db.Char(36)
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+
+  @@index([admin_id], map: "driver_wallet_history_admin_id_foreign")
+  @@index([card_id], map: "driver_wallet_history_card_id_foreign")
+  @@index([request_id], map: "driver_wallet_history_request_id_foreign")
+  @@index([user_id], map: "driver_wallet_history_user_id_foreign")
+}
+
+model drivers {
+  id                      Int                        @id @default(autoincrement()) @db.UnsignedInt
+  uuid                    String?                    @db.Char(36)
+  user_id                 Int                        @db.UnsignedInt
+  owner_id                String?                    @db.Char(36)
+  service_location_id     String?                    @db.Char(36)
+  name                    String
+  mobile                  String
+  email                   String                     @db.VarChar(150)
+  address                 String?                    @db.VarChar(500)
+  state                   String?                    @db.VarChar(50)
+  city                    String?                    @db.VarChar(50)
+  country                 Int?                       @db.UnsignedInt
+  postal_code             String?
+  gender                  String?
+  vehicle_type            String?                    @db.Char(36)
+  is_subscribed           Boolean                    @default(false)
+  subscription_detail_id  String?                    @db.Char(36)
+  route_coordinates       Unsupported("linestring")?
+  my_route_address        String?
+  my_route_lat            Float?
+  my_route_lng            Float?
+  enable_my_route_booking Boolean                    @default(false)
+  vehicle_year            Int?
+  fleet_id                String?                    @db.Char(36)
+  transport_type          drivers_transport_type?
+  car_make                Int?                       @db.UnsignedInt
+  custom_make             String?
+  car_model               Int?                       @db.UnsignedInt
+  custom_model            String?
+  car_color               String?
+  car_number              String?
+  today_trip_count        Int                        @default(0)
+  total_accept            Int                        @default(0)
+  total_reject            Int                        @default(0)
+  acceptance_ratio        Int                        @default(0)
+  last_trip_date          DateTime?                  @db.Timestamp(0)
+  active                  Boolean                    @default(false)
+  price_per_distance      Float                      @default(0.00)
+  approve                 Boolean                    @default(false)
+  available               Boolean                    @default(false)
+  reason                  String?
+  created_at              DateTime?                  @db.Timestamp(0)
+  updated_at              DateTime?                  @db.Timestamp(0)
+  deleted_at              DateTime?                  @db.Timestamp(0)
+  driver_level_up_id      String?                    @db.Char(36)
+  radius                  Float                      @default(2.00)
+
+  @@index([car_make], map: "drivers_car_make_foreign")
+  @@index([car_model], map: "drivers_car_model_foreign")
+  @@index([country], map: "drivers_country_foreign")
+  @@index([fleet_id], map: "drivers_fleet_id_foreign")
+  @@index([owner_id], map: "drivers_owner_id_foreign")
+  @@index([service_location_id], map: "drivers_service_location_id_foreign")
+  @@index([subscription_detail_id], map: "drivers_subscription_detail_id_foreign")
+  @@index([user_id], map: "drivers_user_id_foreign")
+  @@index([vehicle_type], map: "drivers_vehicle_type_foreign")
+}
+
+model emails {
+  id            String    @id @db.Char(36)
+  email_subject String?   @db.Text
+  logo_img      String?   @db.LongText
+  mail_body     String?   @db.LongText
+  button_name   String?   @db.Text
+  button_url    String?   @db.Text
+  banner_img    String?   @db.LongText
+  footer        String?   @db.Text
+  active        Boolean   @default(true)
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+}
+
+model failed_jobs {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  uuid       String   @unique(map: "failed_jobs_uuid_unique") @db.Char(36)
+  connection String   @db.Text
+  queue      String   @db.Text
+  payload    String   @db.LongText
+  exception  String   @db.LongText
+  failed_at  DateTime @default(now()) @db.Timestamp(0)
+}
+
+model faqs {
+  id                  String         @id @db.Char(36)
+  company_key         String?
+  service_location_id String?        @db.Char(36)
+  question            String         @db.LongText
+  answer              String         @db.LongText
+  user_type           faqs_user_type
+  active              Boolean
+  created_at          DateTime?      @db.Timestamp(0)
+  updated_at          DateTime?      @db.Timestamp(0)
+  deleted_at          DateTime?      @db.Timestamp(0)
+
+  @@index([service_location_id], map: "faqs_service_location_id_foreign")
+}
+
+model favorite_places {
+  id         Int       @id @default(autoincrement()) @db.UnsignedInt
+  user_id    Int       @db.UnsignedInt
+  title      String?
+  place_id   String?
+  address    String?
+  latitude   Float?
+  longitude  Float?
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([user_id], map: "favorite_places_user_id_foreign")
+}
+
+model favourite_locations {
+  id           Int       @id @default(autoincrement()) @db.UnsignedInt
+  user_id      Int?      @db.UnsignedInt
+  pick_lat     Float?
+  pick_lng     Float?
+  drop_lat     Float?
+  drop_lng     Float?
+  pick_address String?   @db.Text
+  drop_address String?   @db.Text
+  address_name String?
+  landmark     String?
+  created_at   DateTime? @db.Timestamp(0)
+  updated_at   DateTime? @db.Timestamp(0)
+
+  @@index([user_id], map: "favourite_locations_user_id_foreign")
+}
+
+model fields {
+  id               Int       @id @default(autoincrement()) @db.UnsignedInt
+  method_id        Int       @db.UnsignedInt
+  input_field_name String
+  placeholder      String?
+  is_required      Boolean   @default(false)
+  input_field_type String
+  created_at       DateTime? @db.Timestamp(0)
+  updated_at       DateTime? @db.Timestamp(0)
+
+  @@index([method_id], map: "fields_method_id_foreign")
+}
+
+model fleet_documents {
+  id              String    @id @db.Char(36)
+  fleet_id        String    @db.Char(36)
+  name            String
+  image           String
+  back_image      String?
+  expiry_date     DateTime? @db.Timestamp(0)
+  identify_number String?
+  created_at      DateTime? @db.Timestamp(0)
+  updated_at      DateTime? @db.Timestamp(0)
+  deleted_at      DateTime? @db.Timestamp(0)
+  document_id     Int       @db.UnsignedInt
+  document_status Int       @default(2)
+  comment         String?   @db.Text
+
+  @@index([document_id], map: "fleet_documents_document_id_foreign")
+  @@index([fleet_id], map: "fleet_documents_fleet_id_foreign")
+}
+
+model fleet_needed_documents {
+  id                         Int       @id @default(autoincrement()) @db.UnsignedInt
+  name                       String
+  document_name_front        String?
+  document_name_back         String?
+  image_type                 String?
+  is_editable                Boolean   @default(true)
+  doc_type                   String    @default("image")
+  has_identify_number        Boolean   @default(false)
+  identify_number_locale_key String?
+  has_expiry_date            Boolean   @default(false)
+  is_required                Boolean   @default(true)
+  active                     Boolean   @default(false)
+  created_at                 DateTime? @db.Timestamp(0)
+  updated_at                 DateTime? @db.Timestamp(0)
+}
+
+model fleets {
+  id                String    @default(uuid()) @db.Char(36)
+  driver_id         Int?      @db.UnsignedInt
+  fleet_id          String?
+  qr_image          String?   @db.Text
+  owner_id          Int       @db.UnsignedInt
+  brand             String?
+  custom_make       String?
+  model             String?
+  custom_model      String?
+  license_number    String?
+  permission_number String?
+  vehicle_type      String    @db.Char(36)
+  car_color         String?
+  class_one         Boolean   @default(false)
+  class_two         Boolean   @default(false)
+  active            Boolean   @default(true)
+  approve           Boolean   @default(false)
+  status            String    @default("2")
+  reason            String?   @db.Text
+  created_at        DateTime? @db.Timestamp(0)
+  updated_at        DateTime? @db.Timestamp(0)
+  deleted_at        DateTime? @db.Timestamp(0)
+  simple_id         Int       @id @unique(map: "simple_id") @default(autoincrement())
+
+  @@index([brand], map: "fleets_brand_foreign")
+  @@index([driver_id], map: "fleets_driver_id_foreign")
+  @@index([model], map: "fleets_model_foreign")
+  @@index([owner_id], map: "fleets_owner_id_foreign")
+  @@index([vehicle_type], map: "fleets_vehicle_type_foreign")
+}
+
+model goods_type_translations {
+  id            Int       @id @default(autoincrement()) @db.UnsignedInt
+  goods_type_id Int       @db.UnsignedInt
+  name          String
+  locale        String
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+
+  @@index([goods_type_id], map: "goods_type_translations_goods_type_id_foreign")
+}
+
+model goods_types {
+  id                  Int                          @id @default(autoincrement()) @db.UnsignedInt
+  goods_type_name     String
+  translation_dataset String?                      @db.Text
+  goods_types_for     goods_types_goods_types_for?
+  company_key         String?
+  active              Boolean                      @default(true)
+  created_at          DateTime?                    @db.Timestamp(0)
+  updated_at          DateTime?                    @db.Timestamp(0)
+}
+
+model gpg_transactions {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id     String
+  amount      String
+  payment_for String?
+  request_id  String?
+  reff        String?
+  controlno   String?
+  status      String    @default("pending")
+  created_at  DateTime? @db.Timestamp(0)
+  updated_at  DateTime? @db.Timestamp(0)
+}
+
+model incentives {
+  id           String          @id @db.Char(36)
+  zone_type_id String?         @db.Char(36)
+  ride_count   Int
+  amount       Float
+  mode         incentives_mode @default(daily)
+  created_at   DateTime?       @db.Timestamp(0)
+  updated_at   DateTime?       @db.Timestamp(0)
+
+  @@index([zone_type_id], map: "incentives_zone_type_id_foreign")
+}
+
+model invoice_configurations {
+  id         String    @id @db.Char(36)
+  name       String
+  value      String?
+  module     String?
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model jobs {
+  id           BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  queue        String
+  payload      String @db.LongText
+  attempts     Int    @db.UnsignedTinyInt
+  reserved_at  Int?   @db.UnsignedInt
+  available_at Int    @db.UnsignedInt
+  created_at   Int    @db.UnsignedInt
+
+  @@index([queue, reserved_at], map: "jobs_queue_reserved_at_index")
+}
+
+model landing_abouts {
+  id                    String    @id @db.Char(36)
+  hero_title            String?   @db.Text
+  about_heading         String?   @db.Text
+  about_title           String?   @db.LongText
+  about_para            String?   @db.LongText
+  about_lists           String?   @db.Text
+  about_img             String?   @db.LongText
+  ceo_name              String?   @db.Text
+  ceo_title             String?   @db.Text
+  signature             String?   @db.Text
+  ceo_para              String?   @db.LongText
+  ceo_img               String?   @db.Text
+  vision_mision_heading String?   @db.Text
+  vision_title          String?   @db.LongText
+  vision_para           String?   @db.LongText
+  mission_title         String?   @db.Text
+  mission_para          String?   @db.LongText
+  team_title            String?   @db.Text
+  team_para             String?   @db.LongText
+  team_members          String?   @db.Text
+  testimonial_heading   String?   @db.Text
+  testimonial_content   String?   @db.Text
+  locale                String?   @db.Text
+  language              String?   @db.Text
+  direction             String?   @db.Text
+  created_at            DateTime? @db.Timestamp(0)
+  updated_at            DateTime? @db.Timestamp(0)
+}
+
+model landing_contacts {
+  id                    String    @id @db.Char(36)
+  hero_title            String?   @db.Text
+  contact_heading       String?   @db.Text
+  contact_para          String?   @db.LongText
+  contact_address_title String?   @db.Text
+  contact_address       String?   @db.LongText
+  contact_phone_title   String?   @db.Text
+  contact_phone         String?   @db.Text
+  contact_mail_title    String?   @db.Text
+  contact_mail          String?   @db.Text
+  contact_web_title     String?   @db.Text
+  contact_web           String?   @db.Text
+  form_name             String?   @db.Text
+  form_mail             String?   @db.Text
+  form_subject          String?   @db.Text
+  form_message          String?   @db.Text
+  form_btn              String?   @db.Text
+  locale                String?   @db.Text
+  language              String?   @db.Text
+  direction             String?   @db.Text
+  created_at            DateTime? @db.Timestamp(0)
+  updated_at            DateTime? @db.Timestamp(0)
+}
+
+model landing_drivers {
+  id                  String    @id @db.Char(36)
+  hero_title          String?   @db.Text
+  driver_heading_1    String?   @db.Text
+  driver_para         String?   @db.LongText
+  driver_img_1        String?   @db.Text
+  driver_title_1      String?   @db.Text
+  driver_para_1       String?   @db.LongText
+  driver_img_2        String?   @db.Text
+  driver_title_2      String?   @db.Text
+  driver_para_2       String?   @db.LongText
+  driver_img_3        String?   @db.Text
+  driver_title_3      String?   @db.Text
+  driver_para_3       String?   @db.LongText
+  how_it_work_heading String?   @db.Text
+  how_it_work_title_1 String?   @db.Text
+  how_it_work_para_1  String?   @db.LongText
+  how_it_work_img_1   String?   @db.Text
+  how_it_work_title_2 String?   @db.Text
+  how_it_work_para_2  String?   @db.LongText
+  how_it_work_img_2   String?   @db.Text
+  how_it_work_title_3 String?   @db.Text
+  how_it_work_para_3  String?   @db.LongText
+  how_it_work_img_3   String?   @db.Text
+  how_it_work_title_4 String?   @db.Text
+  how_it_work_para_4  String?   @db.LongText
+  how_it_work_img_4   String?   @db.Text
+  how_it_work_title_5 String?   @db.Text
+  how_it_work_para_5  String?   @db.LongText
+  how_it_work_img_5   String?   @db.Text
+  how_it_work_title_6 String?   @db.Text
+  how_it_work_para_6  String?   @db.LongText
+  how_it_work_img_6   String?   @db.Text
+  how_it_work_title_7 String?   @db.Text
+  how_it_work_para_7  String?   @db.LongText
+  how_it_work_img_7   String?   @db.Text
+  req_heading         String?   @db.Text
+  req_title           String?   @db.Text
+  req_lists           String?   @db.LongText
+  req_img             String?   @db.Text
+  vechile_req_title   String?   @db.Text
+  vechile_req_lists   String?   @db.LongText
+  vechile_req_img     String?   @db.Text
+  doc_req_title       String?   @db.Text
+  doc_req_lists       String?   @db.LongText
+  doc_req_img         String?   @db.Text
+  locale              String?   @db.Text
+  language            String?   @db.Text
+  direction           String?   @db.Text
+  created_at          DateTime? @db.Timestamp(0)
+  updated_at          DateTime? @db.Timestamp(0)
+}
+
+model landing_email {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  name       String?   @db.Text
+  mail       String?   @db.Text
+  subject    String?   @db.Text
+  comments   String?   @db.Text
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model landing_headers {
+  id                String    @id @db.Char(36)
+  header_logo       String?   @db.Text
+  home              String?   @db.Text
+  aboutus           String?   @db.Text
+  driver            String?   @db.Text
+  user              String?   @db.Text
+  contact           String?   @db.Text
+  book_now_btn      String?   @db.Text
+  footer_logo       String?   @db.Text
+  footer_para       String?   @db.LongText
+  quick_links       String?   @db.Text
+  compliance        String?   @db.Text
+  privacy           String?   @db.Text
+  terms             String?   @db.Text
+  dmv               String?   @db.Text
+  user_app          String?   @db.Text
+  user_play         String?   @db.Text
+  user_play_link    String?   @db.Text
+  user_apple        String?   @db.Text
+  user_apple_link   String?   @db.Text
+  driver_app        String?   @db.Text
+  driver_play       String?   @db.Text
+  driver_play_link  String?   @db.Text
+  driver_apple      String?   @db.Text
+  driver_apple_link String?   @db.Text
+  copy_rights       String?   @db.Text
+  fb_link           String?   @db.Text
+  linkdin_link      String?   @db.Text
+  x_link            String?   @db.Text
+  insta_link        String?   @db.Text
+  locale            String?   @db.Text
+  language          String?   @db.Text
+  direction         String?   @db.Text
+  created_at        DateTime? @db.Timestamp(0)
+  updated_at        DateTime? @db.Timestamp(0)
+}
+
+model landing_homes {
+  id                       String    @id @db.Char(36)
+  hero_title               String?   @db.LongText
+  hero_user_link_android   String?   @db.Text
+  hero_user_link_apple     String?   @db.Text
+  hero_driver_link_android String?   @db.Text
+  hero_driver_link_apple   String?   @db.Text
+  feature_heading          String?   @db.Text
+  feature_para             String?   @db.LongText
+  feature_sub_heading_1    String?   @db.Text
+  feature_sub_para_1       String?   @db.LongText
+  feature_sub_heading_2    String?   @db.Text
+  feature_sub_para_2       String?   @db.LongText
+  feature_sub_heading_3    String?   @db.Text
+  feature_sub_para_3       String?   @db.LongText
+  feature_sub_heading_4    String?   @db.Text
+  feature_sub_para_4       String?   @db.LongText
+  service_heading_1        String?   @db.Text
+  service_heading_2        String?   @db.Text
+  service_para             String?   @db.LongText
+  services                 String?   @db.Text
+  service_img              String?   @db.Text
+  about_title_1            String?   @db.Text
+  about_title_2            String?   @db.Text
+  about_img                String?   @db.Text
+  about_para               String?   @db.LongText
+  about_lists              String?   @db.Text
+  box_img_1                String?   @db.Text
+  box_para_1               String?   @db.LongText
+  box_img_2                String?   @db.Text
+  box_para_2               String?   @db.LongText
+  box_img_3                String?   @db.Text
+  box_para_3               String?   @db.LongText
+  drive_heading            String?   @db.Text
+  drive_title_1            String?   @db.Text
+  drive_para_1             String?   @db.LongText
+  drive_title_2            String?   @db.Text
+  drive_para_2             String?   @db.LongText
+  drive_title_3            String?   @db.Text
+  drive_para_3             String?   @db.LongText
+  service_area_img         String?   @db.Text
+  service_area_title       String?   @db.Text
+  service_area_para        String?   @db.LongText
+  locale                   String?   @db.Text
+  language                 String?   @db.Text
+  direction                String?   @db.Text
+  created_at               DateTime? @db.Timestamp(0)
+  updated_at               DateTime? @db.Timestamp(0)
+}
+
+model landing_quicklinks {
+  id               String    @id @db.Char(36)
+  privacy_title    String?   @db.Text
+  privacy          String?   @db.LongText
+  terms_title      String?   @db.Text
+  terms            String?   @db.LongText
+  compliance_title String?   @db.Text
+  compliance       String?   @db.LongText
+  dmv_title        String?   @db.Text
+  dmv              String?   @db.LongText
+  locale           String?   @db.Text
+  language         String?   @db.Text
+  direction        String?   @db.Text
+  created_at       DateTime? @db.Timestamp(0)
+  updated_at       DateTime? @db.Timestamp(0)
+}
+
+model landing_users {
+  id                  String    @id @db.Char(36)
+  hero_title          String?   @db.Text
+  user_heading_1      String?   @db.Text
+  user_para           String?   @db.Text
+  user_img_1          String?   @db.Text
+  user_title_1        String?   @db.Text
+  user_para_1         String?   @db.LongText
+  user_img_2          String?   @db.Text
+  user_title_2        String?   @db.Text
+  user_para_2         String?   @db.LongText
+  user_img_3          String?   @db.Text
+  user_title_3        String?   @db.Text
+  user_para_3         String?   @db.LongText
+  how_it_work_heading String?   @db.Text
+  how_it_work_title_1 String?   @db.Text
+  how_it_work_para_1  String?   @db.LongText
+  how_it_work_img_1   String?   @db.Text
+  how_it_work_title_2 String?   @db.Text
+  how_it_work_para_2  String?   @db.LongText
+  how_it_work_img_2   String?   @db.Text
+  how_it_work_title_3 String?   @db.Text
+  how_it_work_para_3  String?   @db.LongText
+  how_it_work_img_3   String?   @db.Text
+  how_it_work_title_4 String?   @db.Text
+  how_it_work_para_4  String?   @db.LongText
+  how_it_work_img_4   String?   @db.Text
+  how_it_work_title_5 String?   @db.Text
+  how_it_work_para_5  String?   @db.LongText
+  how_it_work_img_5   String?   @db.Text
+  how_it_work_title_6 String?   @db.Text
+  how_it_work_para_6  String?   @db.LongText
+  how_it_work_img_6   String?   @db.Text
+  locale              String?   @db.Text
+  language            String?   @db.Text
+  direction           String?   @db.Text
+  created_at          DateTime? @db.Timestamp(0)
+  updated_at          DateTime? @db.Timestamp(0)
+}
+
+model landingpagecms {
+  id                        Int      @id @default(autoincrement())
+  userid                    Int
+  tabfaviconfile            String   @db.Text
+  faviconfile               String   @db.Text
+  bannerimage               String   @db.Text
+  description               String   @db.Text
+  playstoreicon1            String   @db.Text
+  playstoreicon2            String   @db.Text
+  firstrowimage1            String   @db.Text
+  firstrowheadtext1         String   @db.Text
+  firstrowsubtext1          String   @db.Text
+  firstrowimage2            String   @db.Text
+  firstrowheadtext2         String   @db.Text
+  firstrowsubtext2          String   @db.Text
+  firstrowimage3            String   @db.Text
+  firstrowheadtext3         String   @db.Text
+  firstrowsubtext3          String   @db.Text
+  secondrowimage1           String   @db.Text
+  secondrowheadtext1        String   @db.Text
+  secondrowimage2           String   @db.Text
+  secondrowheadtext2        String   @db.Text
+  secondrowimage3           String   @db.Text
+  secondrowheadtext3        String   @db.Text
+  footertextsub             String   @db.Text
+  footercopytextsub         String   @db.Text
+  footerlogo                String   @db.Text
+  footerinstagramlink       String   @db.Text
+  footerfacebooklink        String   @db.Text
+  safety                    String   @db.Text
+  safetytext                String   @db.LongText
+  serviceheadtext           String   @db.Text
+  servicesubtext            String   @db.Text
+  serviceimage              String   @db.LongText
+  privacy                   String   @db.LongText
+  dmv                       String   @db.LongText
+  complaince                String   @db.LongText
+  terms                     String   @db.LongText
+  frimage                   String   @db.Text
+  frtext                    String   @db.LongText
+  srimage                   String   @db.Text
+  srtext                    String   @db.LongText
+  trimage                   String   @db.Text
+  trtext                    String   @db.LongText
+  afrimage                  String   @db.Text
+  afrhtext                  String   @db.Text
+  afrstext                  String   @db.Text
+  asrtext                   String   @db.Text
+  asrimage1                 String   @db.Text
+  asrhtext1                 String   @db.Text
+  asrstext1                 String   @db.Text
+  asrimage2                 String   @db.Text
+  asrhtext2                 String   @db.Text
+  asrstext2                 String   @db.Text
+  asrimage3                 String   @db.Text
+  asrhtext3                 String   @db.Text
+  asrstext3                 String   @db.Text
+  atrhtext                  String   @db.Text
+  atrthtext1                String   @db.Text
+  atrtimage1                String   @db.Text
+  atrtstext1                String   @db.Text
+  atrthtext2                String   @db.Text
+  atrtimage2                String   @db.Text
+  atrtstext2                String   @db.Text
+  atrthtext3                String   @db.Text
+  atrtimage3                String   @db.Text
+  atrtstext3                String   @db.Text
+  afrbimage                 String   @db.Text
+  afrlimage                 String   @db.Text
+  afrheadtext               String   @db.Text
+  afrstext1                 String   @db.Text
+  afrstext2                 String   @db.Text
+  afrstext3                 String   @db.Text
+  afrstext4                 String   @db.Text
+  howbannerimage            String   @db.Text
+  hfrht1                    String   @db.Text
+  hfrcimage1                String   @db.Text
+  hfrht2                    String   @db.Text
+  hsrht1                    String   @db.Text
+  hsrcimage1                String   @db.Text
+  hsrht2                    String   @db.Text
+  htrht1                    String   @db.Text
+  htrcimage1                String   @db.Text
+  htrht2                    String   @db.Text
+  hforht1                   String   @db.Text
+  hforcimage1               String   @db.Text
+  hforht2                   String   @db.Text
+  hfirht1                   String   @db.Text
+  hfircimage1               String   @db.Text
+  hfirht2                   String   @db.Text
+  hsirht1                   String   @db.Text
+  hsircimage1               String   @db.Text
+  hsirht2                   String   @db.Text
+  hserht1                   String   @db.Text
+  hsercimage1               String   @db.Text
+  hserht2                   String   @db.Text
+  created_at                DateTime @db.Date
+  updated_at                DateTime @db.Date
+  contactbanner             String   @db.Text
+  contacttext               String   @db.LongText
+  contactmap                String   @db.LongText
+  driverioslink             String   @db.Text
+  driverandroidlink         String   @db.Text
+  userioslink               String   @db.Text
+  userandroidlink           String   @db.Text
+  menucolor                 String   @db.Text
+  menutextcolor             String   @db.Text
+  menutexthover             String   @db.Text
+  firstrowbgcolor           String   @db.Text
+  hdriverdownloadcolor      String   @db.Text
+  hownumberbgcolor          String   @db.Text
+  footerbgcolor             String   @db.Text
+  web_booking_logo          String?  @db.Text
+  web_booking_taxi          String?  @db.Text
+  web_booking_rental        String?  @db.Text
+  web_booking_delivery      String?  @db.Text
+  web_booking_history       String?  @db.Text
+  web_booking_track         String?  @db.Text
+  invoice_logo              String?  @db.Text
+  privacy_policy_link       String?  @db.Text
+  terms_and_conditions_link String?  @db.Text
+  invoice_email             String?  @db.Text
+}
+
+model language {
+  id             BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  name           String
+  code           String
+  direction      String
+  status         Int       @default(0)
+  default_status Int       @default(0)
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+}
+
+model languages {
+  id             BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  name           String
+  code           String
+  direction      languages_direction @default(ltr)
+  active         Boolean             @default(true)
+  default_status Boolean             @default(false)
+  created_at     DateTime?           @db.Timestamp(0)
+  updated_at     DateTime?           @db.Timestamp(0)
+}
+
+model linked_social_accounts {
+  id            Int       @id @default(autoincrement()) @db.UnsignedInt
+  user_id       Int       @db.UnsignedInt
+  provider_name String?
+  provider_id   String?   @unique(map: "linked_social_accounts_provider_id_unique")
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+}
+
+model ltm_translations {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  status     Int       @default(0)
+  locale     String
+  group      String
+  key        String    @db.Text
+  value      String?   @db.Text
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model mail_otp_verifications {
+  id         String    @id @db.Char(36)
+  email      String    @unique(map: "mail_otp_verifications_email_unique") @db.VarChar(50)
+  otp        String?
+  verified   Boolean   @default(false)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model mail_templates {
+  id                  String    @id @db.Char(36)
+  mail_type           String
+  description         String    @db.Text
+  translation_dataset String?   @db.LongText
+  active              Boolean   @default(true)
+  created_at          DateTime? @db.Timestamp(0)
+  updated_at          DateTime? @db.Timestamp(0)
+}
+
+model messages {
+  id              String    @id @db.Char(36)
+  conversation_id String    @db.Char(36)
+  sender_id       String
+  unseen_count    Boolean   @default(false)
+  sender_type     String
+  content         String    @db.Text
+  created_at      DateTime? @db.Timestamp(0)
+  updated_at      DateTime? @db.Timestamp(0)
+
+  @@index([conversation_id], map: "messages_conversation_id_foreign")
+}
+
+model methods {
+  id          Int       @id @default(autoincrement()) @db.UnsignedInt
+  method_name String
+  active      Boolean   @default(true)
+  created_at  DateTime? @db.Timestamp(0)
+  updated_at  DateTime? @db.Timestamp(0)
+}
+
+model migrations {
+  id        Int    @id @default(autoincrement()) @db.UnsignedInt
+  migration String
+  batch     Int
+}
+
+model mini_program_banners {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  title       String?
+  description String?
+  image       String?
+  status      String    @default("pending")
+  created_at  DateTime? @db.Timestamp(0)
+  updated_at  DateTime? @db.Timestamp(0)
+  deleted_at  DateTime? @db.Timestamp(0)
+}
+
+model mini_program_categories {
+  id             BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  name           String
+  icon           String?
+  featured_image String?
+  description    String?
+  status         String    @default("pending")
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+  deleted_at     DateTime? @db.Timestamp(0)
+}
+
+model mini_programs {
+  id               BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  name             String
+  description      String?
+  featured_image   String?
+  business_logo    String?
+  status           String    @default("pending")
+  category_id      BigInt    @db.UnsignedBigInt
+  url              String?
+  is_featured      Boolean   @default(false)
+  is_promoted      Boolean   @default(false)
+  owner_name       String?
+  owner_email      String?
+  owner_phone      String?
+  business_address String?
+  is_paid          Boolean   @default(false)
+  requires_sso     Boolean   @default(false)
+  color_theme      String?
+  created_at       DateTime? @db.Timestamp(0)
+  updated_at       DateTime? @db.Timestamp(0)
+  deleted_at       DateTime? @db.Timestamp(0)
+
+  @@index([category_id], map: "mini_programs_category_id_foreign")
+}
+
+model mobile_builds {
+  id                  Int                @id @default(autoincrement()) @db.UnsignedInt
+  project_name        String
+  build_number        String
+  project_id          Int                @db.UnsignedInt
+  flavour_id          Int                @db.UnsignedInt
+  team                mobile_builds_team
+  version             String
+  environment         String
+  file_size           String
+  download_link       String
+  uploaded_by         String?
+  additional_comments String?
+  active              Boolean            @default(true)
+  created_at          DateTime?          @db.Timestamp(0)
+  updated_at          DateTime?          @db.Timestamp(0)
+
+  @@index([flavour_id], map: "mobile_builds_flavour_id_foreign")
+  @@index([project_id], map: "mobile_builds_project_id_foreign")
+}
+
+model mobile_otp_verifications {
+  id         String    @id @db.Char(36)
+  mobile     String    @db.VarChar(18)
+  otp        String?
+  verified   Boolean   @default(false)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model notification_channels {
+  id                  String    @id @db.Char(36)
+  role                String?   @db.Text
+  topics              String?   @db.Text
+  topics_content      String?   @db.Text
+  push_notification   Boolean?
+  mail                Boolean?
+  sms                 Boolean?
+  email_subject       String?   @db.Text
+  logo_img            String?   @db.LongText
+  mail_body           String?   @db.LongText
+  button_name         String?   @db.Text
+  button_url          String?   @db.Text
+  show_button         Boolean
+  banner_img          String?   @db.LongText
+  show_img            Boolean
+  footer              String?   @db.Text
+  footer_content      String?   @db.Text
+  footer_copyrights   String?   @db.Text
+  show_fbicon         Boolean
+  show_instaicon      Boolean
+  show_twittericon    Boolean
+  show_linkedinicon   Boolean
+  push_title          String    @db.Text
+  push_body           String    @db.Text
+  translation_dataset String?   @db.Text
+  created_at          DateTime? @db.Timestamp(0)
+  updated_at          DateTime? @db.Timestamp(0)
+}
+
+model notification_channels_translations {
+  id                      Int       @id @default(autoincrement()) @db.UnsignedInt
+  notification_channel_id String    @db.Char(36)
+  email_subject           String?
+  mail_body               String?   @db.Text
+  button_name             String?
+  footer_content          String?   @db.Text
+  footer_copyrights       String?   @db.Text
+  push_title              String    @db.Text
+  push_body               String    @db.Text
+  locale                  String
+  created_at              DateTime? @db.Timestamp(0)
+  updated_at              DateTime? @db.Timestamp(0)
+
+  @@index([notification_channel_id], map: "fk_notification_channel_id")
+}
+
+model notifications {
+  id         String    @id @db.Char(36)
+  push_enum  String
+  title      String
+  body       String    @db.LongText
+  image      String?
+  data       String?   @db.LongText
+  for_user   Boolean   @default(false)
+  for_driver Boolean   @default(false)
+  for_owner  Boolean   @default(false)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+  deleted_at DateTime? @db.Timestamp(0)
+}
+
+model onboarding_screen {
+  id                  String                   @id @db.Char(36)
+  sn_o                Int                      @default(0)
+  screen              onboarding_screen_screen
+  order               Int                      @default(0)
+  title               String
+  onboarding_image    String
+  description         String                   @db.Text
+  translation_dataset String?                  @db.Text
+  active              Boolean                  @default(true)
+  created_at          DateTime?                @db.Timestamp(0)
+  updated_at          DateTime?                @db.Timestamp(0)
+}
+
+model onboarding_screen_translations {
+  id                   Int       @id @default(autoincrement()) @db.UnsignedInt
+  onboarding_screen_id String    @db.Char(36)
+  title                String
+  description          String    @db.LongText
+  locale               String
+  created_at           DateTime? @db.Timestamp(0)
+  updated_at           DateTime? @db.Timestamp(0)
+
+  @@index([onboarding_screen_id], map: "onboarding_screen_translations_onboarding_screen_id_foreign")
+}
+
+model owner_bank_infos {
+  id         String    @id @db.Char(36)
+  owner_id   String    @db.Char(36)
+  method_id  Int       @db.UnsignedInt
+  field_id   Int       @db.UnsignedInt
+  value      String?
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([field_id], map: "owner_bank_infos_field_id_foreign")
+  @@index([method_id], map: "owner_bank_infos_method_id_foreign")
+  @@index([owner_id], map: "owner_bank_infos_owner_id_foreign")
+}
+
+model owner_documents {
+  id              String    @id @db.Char(36)
+  owner_id        String    @db.Char(36)
+  document_id     Int       @db.UnsignedInt
+  image           String
+  back_image      String?
+  identify_number String?
+  expiry_date     DateTime? @db.Timestamp(0)
+  comment         String?   @db.Text
+  document_status Int       @default(2)
+  created_at      DateTime? @db.Timestamp(0)
+  updated_at      DateTime? @db.Timestamp(0)
+  deleted_at      DateTime? @db.Timestamp(0)
+
+  @@index([document_id], map: "owner_documents_document_id_foreign")
+  @@index([owner_id], map: "owner_documents_owner_id_foreign")
+}
+
+model owner_hired_drivers {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  owner_id   String    @db.Char(36)
+  driver_id  Int       @db.UnsignedInt
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([driver_id], map: "owner_hired_drivers_driver_id_foreign")
+  @@index([owner_id], map: "owner_hired_drivers_owner_id_foreign")
+}
+
+model owner_needed_documents {
+  id                         Int       @id @default(autoincrement()) @db.UnsignedInt
+  name                       String
+  document_name_front        String?
+  document_name_back         String?
+  image_type                 String?
+  is_editable                Boolean   @default(true)
+  doc_type                   String    @default("image")
+  has_identify_number        Boolean   @default(false)
+  identify_number_locale_key String?
+  has_expiry_date            Boolean   @default(false)
+  is_required                Boolean   @default(true)
+  active                     Boolean   @default(false)
+  created_at                 DateTime? @db.Timestamp(0)
+  updated_at                 DateTime? @db.Timestamp(0)
+}
+
+model owner_wallet_histories {
+  id             String    @id @db.Char(36)
+  user_id        String    @db.Char(36)
+  card_id        String?   @db.Char(36)
+  request_id     String?   @db.Char(36)
+  transaction_id String?
+  amount         Float     @default(0.00)
+  conversion     String?
+  merchant       String?
+  remarks        String?
+  is_credit      Boolean   @default(false)
+  admin_id       String?   @db.Char(36)
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+
+  @@index([admin_id], map: "owner_wallet_histories_admin_id_foreign")
+  @@index([card_id], map: "owner_wallet_histories_card_id_foreign")
+  @@index([request_id], map: "owner_wallet_histories_request_id_foreign")
+  @@index([user_id], map: "owner_wallet_histories_user_id_foreign")
+}
+
+model owner_wallets {
+  id             String    @id @db.Char(36)
+  user_id        String    @db.Char(36)
+  amount_added   Float     @default(0.00)
+  amount_balance Float     @default(0.00)
+  amount_spent   Float     @default(0.00)
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+  deleted_at     DateTime? @db.Timestamp(0)
+
+  @@index([user_id], map: "owner_wallets_user_id_foreign")
+}
+
+model owners {
+  id                  String                 @id @db.Char(36)
+  user_id             Int?                   @db.UnsignedInt
+  transport_type      owners_transport_type?
+  service_location_id String?                @db.Char(36)
+  company_name        String?
+  owner_name          String?
+  name                String?                @db.VarChar(25)
+  surname             String?
+  email               String?                @db.VarChar(150)
+  password            String?
+  mobile              String?                @db.VarChar(20)
+  phone               String?                @db.VarChar(20)
+  address             String?                @db.Text
+  postal_code         Int?
+  city                String?                @db.VarChar(50)
+  expiry_date         DateTime?              @db.Date
+  no_of_vehicles      Int                    @default(0)
+  tax_number          String?
+  bank_name           String?
+  ifsc                String?
+  account_no          String?
+  iban                String?
+  bic                 String?
+  active              Boolean                @default(true)
+  approve             Boolean                @default(false)
+  created_at          DateTime?              @db.Timestamp(0)
+  updated_at          DateTime?              @db.Timestamp(0)
+  deleted_at          DateTime?              @db.Timestamp(0)
+
+  @@index([service_location_id], map: "owners_service_location_id_foreign")
+  @@index([user_id], map: "owners_user_id_foreign")
+}
+
+model package_types {
+  id                Int                           @id @default(autoincrement()) @db.UnsignedInt
+  name              String?
+  transport_type    package_types_transport_type?
+  active            Boolean                       @default(true)
+  short_description String?
+  description       String?
+  created_at        DateTime?                     @db.Timestamp(0)
+  updated_at        DateTime?                     @db.Timestamp(0)
+}
+
+model password_reset_tokens {
+  email      String    @id
+  token      String
+  created_at DateTime? @db.Timestamp(0)
+}
+
+model password_resets {
+  email      String    @unique(map: "password_resets_email_unique")
+  token      String
+  created_at DateTime? @db.Timestamp(0)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model peak_zones {
+  id                        String                       @id @db.Char(36)
+  zone_id                   String                       @db.Char(36)
+  lat                       Float?
+  lng                       Float?
+  name                      String?
+  coordinates               Unsupported("multipolygon")?
+  start_time                DateTime                     @db.Time(0)
+  end_time                  DateTime                     @db.Time(0)
+  distance_price_percentage Int
+  active                    Boolean                      @default(true)
+  created_at                DateTime?                    @db.Timestamp(0)
+  updated_at                DateTime?                    @db.Timestamp(0)
+
+  @@index([zone_id], map: "peak_zones_zone_id_foreign")
+}
+
+model permission_role {
+  role_id       Int @db.UnsignedInt
+  permission_id Int @db.UnsignedInt
+
+  @@id([role_id, permission_id])
+  @@index([permission_id], map: "permission_role_permission_id_foreign")
+}
+
+model permissions {
+  id          Int       @id @default(autoincrement()) @db.UnsignedInt
+  slug        String    @unique(map: "permissions_slug_unique") @db.VarChar(50)
+  name        String    @db.VarChar(50)
+  description String?   @db.VarChar(150)
+  main_menu   String?
+  sub_menu    String?
+  main_link   String?
+  sub_link    String?
+  sort        Int?
+  icon        String?
+  created_at  DateTime? @db.Timestamp(0)
+  updated_at  DateTime? @db.Timestamp(0)
+}
+
+model personal_access_tokens {
+  id             BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  tokenable_type String
+  tokenable_id   BigInt    @db.UnsignedBigInt
+  name           String
+  token          String    @unique(map: "personal_access_tokens_token_unique") @db.VarChar(64)
+  abilities      String?   @db.Text
+  last_used_at   DateTime? @db.Timestamp(0)
+  expires_at     DateTime? @db.Timestamp(0)
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+
+  @@index([tokenable_type, tokenable_id], map: "personal_access_tokens_tokenable_type_tokenable_id_index")
+}
+
+model poc_clients {
+  id         String    @id @db.Char(36)
+  project_id Int       @db.UnsignedInt
+  user_id    Int       @db.UnsignedInt
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([project_id], map: "poc_clients_project_id_foreign")
+  @@index([user_id], map: "poc_clients_user_id_foreign")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model pre_payment_datas {
+  id                String    @db.Char(36)
+  driver_id         Int       @db.UnsignedInt
+  request_id        String    @db.Char(36)
+  card_number       String?
+  payment_opt       String?
+  amount            Float     @default(0.00)
+  driver_commission Float     @default(0.00)
+  created_at        DateTime? @db.Timestamp(0)
+  updated_at        DateTime? @db.Timestamp(0)
+
+  @@index([driver_id], map: "pre_payment_datas_driver_id_foreign")
+  @@index([request_id], map: "pre_payment_datas_request_id_foreign")
+  @@ignore
+}
+
+model project_flavours {
+  id                Int       @id @default(autoincrement()) @db.UnsignedInt
+  project_id        Int       @db.UnsignedInt
+  flavour_name      String
+  app_name          String
+  bundle_identifier String
+  created_at        DateTime? @db.Timestamp(0)
+  updated_at        DateTime? @db.Timestamp(0)
+
+  @@index([project_id], map: "project_flavours_project_id_foreign")
+}
+
+model projects {
+  id           Int       @id @default(autoincrement()) @db.UnsignedInt
+  project_name String
+  poc_name     String?
+  poc_email    String?
+  active       Boolean   @default(true)
+  created_at   DateTime? @db.Timestamp(0)
+  updated_at   DateTime? @db.Timestamp(0)
+}
+
+model promo {
+  id                      String                @id @db.Char(36)
+  transport_type          promo_transport_type?
+  service_location_id     String?               @db.Char(36)
+  code                    String
+  user_specific           Boolean               @default(false)
+  minimum_trip_amount     Int                   @default(0)
+  maximum_discount_amount Int                   @default(0)
+  discount_percent        Int                   @default(0)
+  total_uses              Int                   @default(0)
+  uses_per_user           Int                   @default(0)
+  from                    DateTime              @db.DateTime(0)
+  to                      DateTime              @db.DateTime(0)
+  validity_days           Int?
+  active                  Boolean               @default(true)
+  created_at              DateTime?             @db.Timestamp(0)
+  updated_at              DateTime?             @db.Timestamp(0)
+
+  @@index([service_location_id], map: "promo_service_location_id_foreign")
+}
+
+model promo_code_users {
+  id                  Int       @id @default(autoincrement()) @db.UnsignedInt
+  promo_code_id       String    @db.Char(36)
+  user_id             Int?      @db.UnsignedInt
+  service_location_id String    @db.Char(36)
+  created_at          DateTime? @db.Timestamp(0)
+  updated_at          DateTime? @db.Timestamp(0)
+
+  @@index([promo_code_id], map: "promo_code_users_promo_code_id_foreign")
+  @@index([service_location_id], map: "promo_code_users_service_location_id_foreign")
+}
+
+model promo_user_usages {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id    BigInt    @db.UnsignedBigInt
+  promo_id   String    @db.Char(36)
+  expires_at DateTime? @db.DateTime(0)
+  used_at    DateTime? @db.DateTime(0)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([promo_id], map: "promo_user_usages_promo_id_foreign")
+  @@index([user_id], map: "promo_user_usages_user_id_foreign")
+}
+
+model promo_users {
+  id            Int       @id @default(autoincrement()) @db.UnsignedInt
+  promo_code_id String    @db.Char(36)
+  user_id       Int       @db.UnsignedInt
+  request_id    String    @db.Char(36)
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+
+  @@index([promo_code_id], map: "promo_users_promo_code_id_foreign")
+  @@index([request_id], map: "promo_users_request_id_foreign")
+  @@index([user_id], map: "promo_users_user_id_foreign")
+}
+
+model recent_searches {
+  id                     Int       @id @default(autoincrement()) @db.UnsignedInt
+  user_id                Int?      @db.UnsignedInt
+  transport_type         String?
+  pick_lat               Float?
+  pick_lng               Float?
+  drop_lat               Float?
+  drop_lng               Float?
+  pick_address           String?   @db.Text
+  pick_short_address     String?
+  drop_address           String?   @db.Text
+  drop_short_address     String?
+  pickup_poc_name        String?
+  pickup_poc_mobile      String?   @db.VarChar(14)
+  pickup_poc_instruction String?   @db.VarChar(14)
+  drop_poc_name          String?   @db.VarChar(14)
+  drop_poc_mobile        String?   @db.VarChar(14)
+  drop_poc_instruction   String?
+  total_distance         Float     @default(0.00)
+  total_time             Float     @default(0.00)
+  poly_line              String?   @db.LongText
+  created_at             DateTime? @db.Timestamp(0)
+  updated_at             DateTime? @db.Timestamp(0)
+
+  @@index([user_id], map: "recent_searches_user_id_foreign")
+}
+
+model recent_searches_stops {
+  id                Int       @id @default(autoincrement()) @db.UnsignedInt
+  recent_searche_id Int?      @db.UnsignedInt
+  address           String?
+  short_address     String?
+  latitude          Float?
+  longitude         Float?
+  poc_name          String?
+  poc_mobile        String?   @db.VarChar(14)
+  poc_instruction   String?   @db.VarChar(14)
+  order             Int       @default(0) @db.UnsignedInt
+  created_at        DateTime? @db.Timestamp(0)
+  updated_at        DateTime? @db.Timestamp(0)
+
+  @@index([recent_searche_id], map: "recent_searches_stops_recent_searche_id_foreign")
+}
+
+model request_bills {
+  id                             Int       @id @default(autoincrement()) @db.UnsignedInt
+  request_id                     String    @db.Char(36)
+  base_price                     Float     @default(0.00)
+  base_distance                  Int
+  total_distance                 Float     @default(0.00000000)
+  total_time                     Float     @default(0.00)
+  price_per_distance             Float     @default(0.00)
+  distance_price                 Float     @default(0.00)
+  price_per_time                 Float     @default(0.00)
+  time_price                     Float     @default(0.00)
+  waiting_charge_per_min         Int       @default(0)
+  calculated_waiting_time        Int       @default(0)
+  after_trip_start_waiting_time  Int       @default(0)
+  before_trip_start_waiting_time Int       @default(0)
+  airport_surge_fee              Float     @default(0.00)
+  waiting_charge                 Float     @default(0.00)
+  cancellation_fee               Float     @default(0.00)
+  service_tax                    Float     @default(0.00)
+  service_tax_percentage         Int       @default(0)
+  promo_discount                 Float     @default(0.00)
+  admin_commision                Float     @default(0.00)
+  admin_commission_from_driver   Float     @default(0.00)
+  admin_commision_with_tax       Float     @default(0.00)
+  driver_commision               Float     @default(0.00)
+  tips                           Float     @default(0.00)
+  miscellaneous_charges          Float     @default(0.00)
+  total_amount                   Float     @default(0.00)
+  requested_currency_code        String
+  requested_currency_symbol      String?
+  additional_charges_reason      String?
+  additional_charges_amount      Float     @default(0.00)
+  created_at                     DateTime? @db.Timestamp(0)
+  updated_at                     DateTime? @db.Timestamp(0)
+
+  @@index([request_id], map: "request_bills_request_id_foreign")
+}
+
+model request_cancellation_fees {
+  id               Int       @id @default(autoincrement()) @db.UnsignedInt
+  request_id       String    @db.Char(36)
+  user_id          Int?      @db.UnsignedInt
+  driver_id        Int?      @db.UnsignedInt
+  cancellation_fee Float     @default(0.00)
+  is_paid          Boolean   @default(false)
+  paid_request_id  String?   @db.Char(36)
+  created_at       DateTime? @db.Timestamp(0)
+  updated_at       DateTime? @db.Timestamp(0)
+
+  @@index([driver_id], map: "request_cancellation_fees_driver_id_foreign")
+  @@index([paid_request_id], map: "request_cancellation_fees_paid_request_id_foreign")
+  @@index([request_id], map: "request_cancellation_fees_request_id_foreign")
+  @@index([user_id], map: "request_cancellation_fees_user_id_foreign")
+}
+
+model request_delivery_proofs {
+  id           Int       @id @default(autoincrement()) @db.UnsignedInt
+  request_id   String    @db.Char(36)
+  after_load   Boolean   @default(false)
+  after_unload Boolean   @default(false)
+  proof_image  String
+  created_at   DateTime? @db.Timestamp(0)
+  updated_at   DateTime? @db.Timestamp(0)
+
+  @@index([request_id], map: "request_delivery_proofs_request_id_foreign")
+}
+
+model request_eta {
+  id                        BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  request_id                String    @db.Char(36)
+  base_price                Float     @default(0.00)
+  base_distance             Int
+  total_distance            Float     @default(0.00000000)
+  total_time                Float     @default(0.00)
+  price_per_distance        Float     @default(0.00)
+  distance_price            Float     @default(0.00)
+  price_per_time            Float     @default(0.00)
+  time_price                Float     @default(0.00)
+  waiting_charge            Float     @default(0.00)
+  cancellation_fee          Float     @default(0.00)
+  service_tax               Float     @default(0.00)
+  service_tax_percentage    Int       @default(0)
+  promo_discount            Float     @default(0.00)
+  admin_commission          Float     @default(0.00)
+  admin_commission_with_tax Float     @default(0.00)
+  driver_commission         Float     @default(0.00)
+  total_amount              Float     @default(0.00)
+  requested_currency_code   String
+  created_at                DateTime? @db.Timestamp(0)
+  updated_at                DateTime? @db.Timestamp(0)
+
+  @@index([request_id], map: "request_eta_request_id_foreign")
+}
+
+model request_places {
+  id                     Int       @id @default(autoincrement()) @db.UnsignedInt
+  request_id             String    @db.Char(36)
+  pick_lat               Float?
+  pick_lng               Float?
+  drop_lat               Float?
+  drop_lng               Float?
+  request_path           String?   @db.LongText
+  pick_address           String?   @db.Text
+  drop_address           String?   @db.Text
+  pickup_poc_name        String?
+  drop_poc_name          String?
+  pickup_poc_mobile      String?
+  pickup_poc_instruction String?
+  drop_poc_mobile        String?
+  drop_poc_instruction   String?
+  created_at             DateTime? @db.Timestamp(0)
+  updated_at             DateTime? @db.Timestamp(0)
+
+  @@index([request_id], map: "request_places_request_id_foreign")
+}
+
+model request_ratings {
+  id            Int       @id @default(autoincrement()) @db.UnsignedInt
+  request_id    String    @db.Char(36)
+  user_id       Int?      @db.UnsignedInt
+  driver_id     Int       @db.UnsignedInt
+  rating        Float     @default(0.00)
+  comment       String?
+  user_rating   Boolean   @default(false)
+  driver_rating Boolean   @default(false)
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+
+  @@index([driver_id], map: "request_ratings_driver_id_foreign")
+  @@index([request_id], map: "request_ratings_request_id_foreign")
+  @@index([user_id], map: "request_ratings_user_id_foreign")
+}
+
+model request_stops {
+  id              Int       @id @default(autoincrement()) @db.UnsignedInt
+  request_id      String    @db.Char(36)
+  address         String?
+  latitude        Float?
+  longitude       Float?
+  poc_name        String?
+  poc_mobile      String?   @db.VarChar(14)
+  poc_instruction String?
+  completed_at    DateTime? @db.Timestamp(0)
+  order           Int       @default(0) @db.UnsignedInt
+  created_at      DateTime? @db.Timestamp(0)
+  updated_at      DateTime? @db.Timestamp(0)
+
+  @@index([request_id], map: "request_stops_request_id_foreign")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model requests {
+  id                        String                   @id @db.Char(36)
+  company_key               String?
+  request_number            String
+  is_later                  Boolean                  @default(false)
+  poly_line                 String?                  @db.LongText
+  on_search                 Boolean                  @default(true)
+  assign_method             String                   @default("0")
+  is_rental                 Boolean                  @default(false)
+  rental_package_id         Int?                     @db.UnsignedInt
+  is_out_station            Boolean                  @default(false)
+  ride_otp                  Int?
+  instant_ride              Boolean                  @default(false)
+  book_for_other            Boolean                  @default(false)
+  book_for_other_contact    String                   @default("0")
+  attempt_for_schedule      Int                      @default(0)
+  user_id                   Int?                     @db.UnsignedInt
+  transport_type            requests_transport_type?
+  is_without_destination    Boolean                  @default(false)
+  goods_type_id             Int?                     @db.UnsignedInt
+  goods_type_quantity       String?
+  service_location_id       String                   @db.Char(36)
+  zone_type_id              String?                  @db.Char(36)
+  driver_id                 Int?                     @db.UnsignedInt
+  fleet_id                  String?                  @db.Char(36)
+  owner_id                  String?                  @db.Char(36)
+  trip_start_time           DateTime?                @db.Timestamp(0)
+  return_time               DateTime?                @db.Timestamp(0)
+  discounted_total          Float?
+  is_round_trip             Boolean?
+  arrived_at                DateTime?                @db.Timestamp(0)
+  accepted_at               DateTime?                @db.Timestamp(0)
+  completed_at              DateTime?                @db.Timestamp(0)
+  cancelled_at              DateTime?                @db.Timestamp(0)
+  is_driver_started         Boolean                  @default(false)
+  is_driver_arrived         Boolean                  @default(false)
+  is_trip_start             Boolean                  @default(false)
+  is_completed              Boolean                  @default(false)
+  is_airport                Boolean                  @default(false)
+  is_parcel                 Boolean                  @default(false)
+  parcel_type               String?
+  paid_at                   String?
+  is_cancelled              Boolean                  @default(false)
+  is_pet_available          Boolean?                 @default(false)
+  is_luggage_available      Boolean?                 @default(false)
+  reason                    String?                  @db.Char(36)
+  custom_reason             String?
+  cancel_method             requests_cancel_method
+  total_distance            Float                    @default(0.00)
+  total_time                Float                    @default(0.00)
+  is_surge_applied          Boolean                  @default(false)
+  payment_opt               String
+  payment_intent_id         String?
+  card_token                String?
+  is_paid                   Boolean                  @default(false)
+  request_eta_amount        Float                    @default(0.00)
+  offerred_ride_fare        Float                    @default(0.00)
+  is_bid_ride               Boolean                  @default(false)
+  is_trip_meter             Boolean                  @default(false)
+  accepted_ride_fare        Float                    @default(0.00)
+  user_rated                Boolean                  @default(false)
+  driver_rated              Boolean                  @default(false)
+  promo_id                  String?                  @db.Char(36)
+  timezone                  String?
+  requested_currency_code   String?
+  requested_currency_symbol String?
+  additional_charges_reason String?
+  additional_charges_amount Float                    @default(0.00)
+  unit                      requests_unit
+  if_dispatch               Boolean                  @default(false)
+  dispatcher_id             String?                  @db.Char(36)
+  booked_by                 Int?                     @db.UnsignedInt
+  web_booking               Int?                     @default(0) @db.TinyInt
+  created_at                DateTime?                @db.Timestamp(0)
+  updated_at                DateTime?                @db.Timestamp(0)
+  deleted_at                DateTime?                @db.Timestamp(0)
+
+  @@index([booked_by], map: "requests_booked_by_foreign")
+  @@index([dispatcher_id], map: "requests_dispatcher_id_foreign")
+  @@index([driver_id], map: "requests_driver_id_foreign")
+  @@index([fleet_id], map: "requests_fleet_id_foreign")
+  @@index([goods_type_id], map: "requests_goods_type_id_foreign")
+  @@index([owner_id], map: "requests_owner_id_foreign")
+  @@index([promo_id], map: "requests_promo_id_foreign")
+  @@index([rental_package_id], map: "requests_rental_package_id_foreign")
+  @@index([service_location_id], map: "requests_service_location_id_foreign")
+  @@index([user_id], map: "requests_user_id_foreign")
+  @@index([zone_type_id], map: "requests_zone_type_id_foreign")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model requests_meta {
+  id                 Int                         @id @default(autoincrement()) @db.UnsignedInt
+  request_id         String                      @db.Char(36)
+  user_id            Int?                        @db.UnsignedInt
+  driver_id          Int                         @db.UnsignedInt
+  active             Boolean                     @default(false)
+  assign_method      requests_meta_assign_method
+  is_later           Boolean                     @default(false)
+  distance_to_pickup Float                       @default(0.00000000)
+  created_at         DateTime?                   @db.Timestamp(0)
+  updated_at         DateTime?                   @db.Timestamp(0)
+
+  @@index([driver_id], map: "requests_meta_driver_id_foreign")
+  @@index([request_id], map: "requests_meta_request_id_foreign")
+  @@index([user_id], map: "requests_meta_user_id_foreign")
+}
+
+model reward_histories {
+  id            String    @id @db.Char(36)
+  user_id       Int       @db.UnsignedInt
+  request_id    String?   @db.Char(36)
+  is_credit     Boolean   @default(false)
+  amount        Float     @default(0.00)
+  reward_points Float     @default(0.00)
+  remarks       String?
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+
+  @@index([request_id], map: "reward_histories_request_id_foreign")
+  @@index([user_id], map: "reward_histories_user_id_foreign")
+}
+
+model reward_points {
+  id                            String    @id @db.Char(36)
+  user_id                       Int       @db.UnsignedInt
+  points_added                  Float     @default(0.00)
+  points_spend                  Float     @default(0.00)
+  balance_reward_points         Float     @default(0.00)
+  total_reward_points_collected Float     @default(0.00)
+  created_at                    DateTime? @db.Timestamp(0)
+  updated_at                    DateTime? @db.Timestamp(0)
+
+  @@index([user_id], map: "reward_points_user_id_foreign")
+}
+
+model role_user {
+  user_id Int @db.UnsignedInt
+  role_id Int @db.UnsignedInt
+
+  @@id([user_id, role_id])
+  @@index([role_id], map: "role_user_role_id_foreign")
+}
+
+model roles {
+  id          Int       @id @default(autoincrement()) @db.UnsignedInt
+  slug        String    @unique(map: "roles_slug_unique") @db.VarChar(50)
+  name        String    @db.VarChar(50)
+  description String?   @db.VarChar(150)
+  all         Boolean   @default(false)
+  locked      Boolean   @default(false)
+  created_by  Int?      @db.UnsignedInt
+  created_at  DateTime? @db.Timestamp(0)
+  updated_at  DateTime? @db.Timestamp(0)
+}
+
+model service_location_translations {
+  id                  Int       @id @default(autoincrement()) @db.UnsignedInt
+  service_location_id String    @db.Char(36)
+  name                String
+  locale              String
+  created_at          DateTime? @db.Timestamp(0)
+  updated_at          DateTime? @db.Timestamp(0)
+
+  @@index([service_location_id], map: "service_location_translations_service_location_id_foreign")
+}
+
+model service_locations {
+  id                  String    @id @db.Char(36)
+  company_key         String?
+  name                String
+  translation_dataset String?   @db.Text
+  currency_name       String?
+  currency_code       String?
+  currency_symbol     String?
+  currency_pointer    String?
+  timezone            String
+  country             Int       @db.UnsignedInt
+  active              Boolean   @default(false)
+  created_at          DateTime? @db.Timestamp(0)
+  updated_at          DateTime? @db.Timestamp(0)
+  deleted_at          DateTime? @db.Timestamp(0)
+
+  @@index([country], map: "service_locations_country_foreign")
+}
+
+model sessions {
+  id            String  @id
+  user_id       BigInt? @db.UnsignedBigInt
+  ip_address    String? @db.VarChar(45)
+  user_agent    String? @db.Text
+  payload       String  @db.LongText
+  last_activity Int
+
+  @@index([last_activity], map: "sessions_last_activity_index")
+  @@index([user_id], map: "sessions_user_id_index")
+}
+
+model settings {
+  id           Int            @id @default(autoincrement()) @db.UnsignedInt
+  name         String
+  field        settings_field @default(text)
+  category     String?
+  value        String?
+  option_value String?
+  group_name   String?
+  created_at   DateTime?      @db.Timestamp(0)
+  updated_at   DateTime?      @db.Timestamp(0)
+}
+
+model sos {
+  id                  String        @id @db.Char(36)
+  company_key         String?
+  service_location_id String?       @db.Char(36)
+  name                String
+  number              String
+  user_type           sos_user_type
+  created_by          Int?          @db.UnsignedInt
+  active              Boolean       @default(true)
+  created_at          DateTime?     @db.Timestamp(0)
+  updated_at          DateTime?     @db.Timestamp(0)
+  deleted_at          DateTime?     @db.Timestamp(0)
+
+  @@index([created_by], map: "sos_created_by_foreign")
+  @@index([service_location_id], map: "sos_service_location_id_foreign")
+}
+
+model states {
+  id     String  @id @db.Char(36)
+  slug   String  @unique(map: "states_slug_unique") @db.VarChar(50)
+  name   String  @db.VarChar(50)
+  active Boolean @default(true)
+}
+
+model sub_vehicle_types {
+  id                  Int       @id @default(autoincrement()) @db.UnsignedInt
+  vehicle_type_id     String    @db.Char(36)
+  sub_vehicle_type_id String    @db.Char(36)
+  created_at          DateTime? @db.Timestamp(0)
+  updated_at          DateTime? @db.Timestamp(0)
+
+  @@index([sub_vehicle_type_id], map: "sub_vehicle_types_sub_vehicle_type_id_foreign")
+  @@index([vehicle_type_id], map: "sub_vehicle_types_vehicle_type_id_foreign")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model subscription_details {
+  id                String    @id @db.Char(36)
+  subscription_id   Int       @db.UnsignedInt
+  driver_id         Int       @db.UnsignedInt
+  transaction_id    String?
+  payment_opt       Int
+  amount            Float
+  expired_at        DateTime  @default(now()) @db.Timestamp(0)
+  subscription_type Int       @default(0)
+  created_at        DateTime? @db.Timestamp(0)
+  updated_at        DateTime? @db.Timestamp(0)
+
+  @@index([driver_id], map: "subscription_details_driver_id_foreign")
+  @@index([subscription_id], map: "subscription_details_subscription_id_foreign")
+}
+
+model subscriptions {
+  id                    Int       @id @default(autoincrement()) @db.UnsignedInt
+  name                  String
+  description           String?   @db.Text
+  subscription_duration Int
+  active                Boolean   @default(true)
+  amount                Float
+  vehicle_type_id       String    @db.Char(36)
+  created_at            DateTime? @db.Timestamp(0)
+  updated_at            DateTime? @db.Timestamp(0)
+
+  @@index([vehicle_type_id], map: "subscriptions_vehicle_type_id_foreign")
+}
+
+model support_ticket_categories {
+  id         String    @id @db.Char(36)
+  category   String?   @db.Text
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model support_ticket_messages {
+  id          String    @id @db.Char(36)
+  ticket_id   String    @db.Char(36)
+  user_id     Int       @db.UnsignedInt
+  employee_id String?   @db.LongText
+  message     String?   @db.LongText
+  sender_id   Int?      @db.UnsignedInt
+  is_read     Boolean   @default(false)
+  created_at  DateTime? @db.Timestamp(0)
+  updated_at  DateTime? @db.Timestamp(0)
+
+  @@index([ticket_id], map: "support_ticket_messages_ticket_id_foreign")
+  @@index([user_id], map: "support_ticket_messages_user_id_foreign")
+}
+
+model support_ticket_multi_files {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  ticket_id  String?   @db.Char(36)
+  image_name String
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([ticket_id], map: "support_ticket_multi_files_ticket_id_foreign")
+}
+
+model support_ticket_titles {
+  id                  String                           @id @db.Char(36)
+  title               String?                          @db.Text
+  category_type       String?                          @db.LongText
+  title_type          String?
+  user_type           support_ticket_titles_user_type?
+  translation_dataset String?                          @db.Text
+  active              Boolean                          @default(true)
+  created_at          DateTime?                        @db.Timestamp(0)
+  updated_at          DateTime?                        @db.Timestamp(0)
+}
+
+model support_ticket_titles_translations {
+  id              Int       @id @default(autoincrement()) @db.UnsignedInt
+  ticket_title_id String    @db.Char(36)
+  title           String
+  locale          String
+  created_at      DateTime? @db.Timestamp(0)
+  updated_at      DateTime? @db.Timestamp(0)
+
+  @@index([ticket_title_id], map: "support_ticket_titles_translations_ticket_title_id_foreign")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model support_tickets {
+  id                  String    @id @db.Char(36)
+  ticket_id           String
+  title_id            String    @db.Char(36)
+  users_id            Int?      @db.UnsignedInt
+  driver_id           Int?      @db.UnsignedInt
+  description         String?   @db.LongText
+  assign_to           String?   @db.LongText
+  request_id          String?
+  status              Int       @db.TinyInt
+  support_type        String
+  service_location_id String?   @db.Char(36)
+  created_at          DateTime? @db.Timestamp(0)
+  updated_at          DateTime? @db.Timestamp(0)
+
+  @@index([service_location_id], map: "support_tickets_service_location_id_foreign")
+  @@index([title_id], map: "support_tickets_title_id_foreign")
+  @@index([users_id], map: "support_tickets_users_id_foreign")
+}
+
+model tests {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  name       String
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model third_party_settings {
+  id         String    @id @db.Char(36)
+  name       String
+  value      String?   @db.Text
+  module     String?
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model time_zones {
+  id         String    @id @db.Char(36)
+  name       String?
+  timezone   String?
+  active     Boolean   @default(true)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model user_details {
+  id           String              @id @db.Char(36)
+  user_id      Int                 @db.UnsignedInt
+  name         String
+  mobile       String
+  email        String              @db.VarChar(150)
+  address      String?             @db.VarChar(500)
+  state        String?             @db.VarChar(50)
+  city         String?             @db.VarChar(50)
+  country      Int                 @db.UnsignedInt
+  country_code String?
+  gender       user_details_gender
+  profile      String?
+  token        String?
+  token_expiry DateTime?           @db.Timestamp(0)
+  device_token String?
+  login_by     String?
+  created_at   DateTime?           @db.Timestamp(0)
+  updated_at   DateTime?           @db.Timestamp(0)
+  deleted_at   DateTime?           @db.Timestamp(0)
+
+  @@index([country], map: "user_details_country_foreign")
+  @@index([user_id], map: "user_details_user_id_foreign")
+}
+
+model user_driver_notifications {
+  id         String    @id @db.Char(36)
+  notify_id  String    @db.Char(36)
+  user_id    Int?      @db.UnsignedInt
+  driver_id  Int?      @db.UnsignedInt
+  is_read    Boolean   @default(false)
+  read_at    DateTime? @db.Timestamp(0)
+  push_enum  String?
+  title      String?
+  body       String?   @db.LongText
+  image      String?
+  data       String?   @db.LongText
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+  deleted_at DateTime? @db.Timestamp(0)
+  chat_id    String?
+
+  @@index([driver_id], map: "user_driver_notifications_driver_id_foreign")
+  @@index([notify_id], map: "user_driver_notifications_notify_id_foreign")
+  @@index([user_id], map: "user_driver_notifications_user_id_foreign")
+}
+
+model user_wallet {
+  id             String    @id @db.Char(36)
+  user_id        Int       @db.UnsignedInt
+  amount_added   Float     @default(0.00)
+  amount_balance Float     @default(0.00)
+  amount_spent   Float     @default(0.00)
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+
+  @@index([user_id], map: "user_wallet_user_id_foreign")
+}
+
+model user_wallet_history {
+  id             String    @id @db.Char(36)
+  user_id        Int       @db.UnsignedInt
+  card_id        String?   @db.Char(36)
+  request_id     String?   @db.Char(36)
+  refferal_code  String?
+  transaction_id String?
+  amount         Float     @default(0.00)
+  conversion     String?
+  merchant       String?
+  remarks        String?
+  is_credit      Boolean   @default(false)
+  admin_id       String?   @db.Char(36)
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+
+  @@index([admin_id], map: "user_wallet_history_admin_id_foreign")
+  @@index([card_id], map: "user_wallet_history_card_id_foreign")
+  @@index([request_id], map: "user_wallet_history_request_id_foreign")
+  @@index([user_id], map: "user_wallet_history_user_id_foreign")
+}
+
+model users {
+  id                       Int             @id @default(autoincrement()) @db.UnsignedInt
+  name                     String?
+  company_key              String?
+  username                 String?         @unique(map: "users_username_unique") @db.VarChar(25)
+  map_type                 String?
+  email                    String?         @db.VarChar(150)
+  password                 String?
+  mobile                   String          @db.VarChar(14)
+  ride_otp                 Int?
+  gender                   String?
+  profile_picture          String?
+  stripe_customer_id       String?
+  is_deleted_at            DateTime?       @db.Timestamp(0)
+  country                  Int?            @db.UnsignedInt
+  timezone                 String?
+  active                   Boolean         @default(true)
+  email_confirmed          Boolean         @default(false)
+  mobile_confirmed         Boolean         @default(false)
+  email_confirmation_token String?
+  fcm_token                String?
+  apn_token                String?
+  refferal_code            String?
+  referred_by              Int?            @db.UnsignedInt
+  rating                   Float           @default(0.00)
+  lang                     String?
+  zone_id                  String?         @db.Char(36)
+  current_lat              Float?
+  current_lng              Float?
+  rating_total             Float           @default(0.00)
+  no_of_ratings            Int             @default(0)
+  login_by                 users_login_by?
+  remember_token           String?         @db.VarChar(100)
+  last_known_ip            String?         @db.VarChar(45)
+  last_login_at            DateTime?       @db.Timestamp(0)
+  social_provider          String?
+  is_bid_app               Boolean         @default(false)
+  social_nickname          String?
+  social_id                String?
+  social_token             String?         @db.LongText
+  social_token_secret      String?         @db.LongText
+  social_refresh_token     String?         @db.LongText
+  social_expires_in        String?
+  social_avatar            String?
+  social_avatar_original   String?
+  created_at               DateTime?       @db.Timestamp(0)
+  updated_at               DateTime?       @db.Timestamp(0)
+  authorization_code       String?
+  deleted_at               DateTime?       @db.Timestamp(0)
+  service_location_id      String?         @db.Char(36)
+  agent_refferal_code      String          @db.VarChar(50)
+  agent_reffered_by        String?
+
+  @@index([country], map: "users_country_foreign")
+  @@index([service_location_id], map: "users_service_location_id_foreign")
+}
+
+model users_bank_info {
+  id           String    @id @db.Char(36)
+  user_id      Int?      @db.UnsignedInt
+  account_name String?
+  account_no   String?
+  bank_code    String?
+  bank_name    String?
+  created_at   DateTime? @db.Timestamp(0)
+  updated_at   DateTime? @db.Timestamp(0)
+
+  @@index([user_id], map: "users_bank_info_user_id_foreign")
+}
+
+model vehicle_type_translations {
+  id              Int       @id @default(autoincrement()) @db.UnsignedInt
+  vehicle_type_id String    @db.Char(36)
+  name            String
+  locale          String
+  created_at      DateTime? @db.Timestamp(0)
+  updated_at      DateTime? @db.Timestamp(0)
+
+  @@index([vehicle_type_id], map: "vehicle_type_translations_vehicle_type_id_foreign")
+}
+
+model vehicle_types {
+  id                   String                            @id @db.Char(36)
+  company_key          String?
+  name                 String
+  translation_dataset  String?                           @db.Text
+  icon                 String?
+  icon_types_for       String
+  trip_dispatch_type   vehicle_types_trip_dispatch_type? @default(both)
+  capacity             Int                               @default(0)
+  size                 String?
+  description          String?                           @db.Text
+  short_description    String?                           @db.Text
+  supported_vehicles   String?                           @db.Text
+  is_accept_share_ride Boolean                           @default(false)
+  active               Boolean                           @default(true)
+  created_at           DateTime?                         @db.Timestamp(0)
+  updated_at           DateTime?                         @db.Timestamp(0)
+  deleted_at           DateTime?                         @db.Timestamp(0)
+  is_taxi              vehicle_types_is_taxi?
+}
+
+model wallet_withdrawal_requests {
+  id                 Int       @id @default(autoincrement()) @db.UnsignedInt
+  user_id            Int?      @db.UnsignedInt
+  driver_id          Int?      @db.UnsignedInt
+  owner_id           String?   @db.Char(36)
+  requested_amount   Float     @default(0)
+  requested_currency String?
+  status             Int       @default(0) @db.TinyInt
+  payment_status     String?
+  created_at         DateTime? @db.Timestamp(0)
+  updated_at         DateTime? @db.Timestamp(0)
+
+  @@index([driver_id], map: "wallet_withdrawal_requests_driver_id_foreign")
+  @@index([owner_id], map: "wallet_withdrawal_requests_owner_id_foreign")
+  @@index([user_id], map: "wallet_withdrawal_requests_user_id_foreign")
+}
+
+model websockets_statistics_entries {
+  id                      Int       @id @default(autoincrement()) @db.UnsignedInt
+  app_id                  String
+  peak_connection_count   Int
+  websocket_message_count Int
+  api_message_count       Int
+  created_at              DateTime? @db.Timestamp(0)
+  updated_at              DateTime? @db.Timestamp(0)
+}
+
+model zone_bounds {
+  id         String    @id @db.Char(36)
+  zone_id    String    @db.Char(36)
+  north      Float?
+  east       Float?
+  south      Float?
+  west       Float?
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([zone_id], map: "zone_bounds_zone_id_foreign")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model zone_surge_prices {
+  id           BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  zone_type_id String?   @db.Char(36)
+  start_time   DateTime  @db.Time(0)
+  end_time     DateTime  @db.Time(0)
+  day          String?
+  value        Int
+  created_at   DateTime? @db.Timestamp(0)
+  updated_at   DateTime? @db.Timestamp(0)
+  deleted_at   DateTime? @db.Timestamp(0)
+
+  @@index([zone_type_id], map: "zone_surge_prices_zone_type_id_foreign")
+}
+
+model zone_translations {
+  id         Int       @id @default(autoincrement()) @db.UnsignedInt
+  zone_id    String    @db.Char(36)
+  name       String
+  locale     String
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([zone_id], map: "zone_translations_zone_id_foreign")
+}
+
+model zone_type_package_prices {
+  id                    String    @id @db.Char(36)
+  zone_type_id          String    @db.Char(36)
+  zone_id               String?   @db.Char(36)
+  base_price            Float     @default(0.00)
+  package_type_id       String
+  distance_price_per_km String
+  time_price_per_min    String
+  cancellation_fee      String
+  free_distance         String
+  free_min              String
+  active                Boolean   @default(true)
+  created_at            DateTime? @db.Timestamp(0)
+  updated_at            DateTime? @db.Timestamp(0)
+  deleted_at            DateTime? @db.Timestamp(0)
+
+  @@index([zone_id], map: "zone_type_package_prices_zone_id_foreign")
+  @@index([zone_type_id], map: "zone_type_package_prices_zone_type_id_foreign")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model zone_type_price {
+  id                                          String                      @id @db.Char(36)
+  zone_type_id                                String                      @db.Char(36)
+  price_type                                  Int?
+  base_price                                  Float                       @default(0.00)
+  base_distance                               Int
+  price_per_distance                          Float                       @default(0.00)
+  free_waiting_time_in_mins_before_trip_start Int                         @default(0)
+  free_waiting_time_in_mins_after_trip_start  Int                         @default(0)
+  waiting_charge                              Float                       @default(0.00)
+  price_per_time                              Float                       @default(0.00)
+  cancellation_fee                            Float                       @default(0.00)
+  outstation_base_price                       Float                       @default(0.00)
+  outstation_price_per_distance               Float                       @default(0.00)
+  outstation_base_distance                    Int
+  outstation_price_per_time                   Float                       @default(0.00)
+  cancellation_fee_for_user                   Int                         @default(60)
+  cancellation_fee_for_driver                 Int                         @default(60)
+  fee_goes_to                                 zone_type_price_fee_goes_to
+  driver_get_fee_percentage                   Int                         @default(0)
+  admin_get_fee_percentage                    Int                         @default(0)
+  active                                      Boolean                     @default(true)
+  created_at                                  DateTime?                   @db.Timestamp(0)
+  updated_at                                  DateTime?                   @db.Timestamp(0)
+  deleted_at                                  DateTime?                   @db.Timestamp(0)
+
+  @@index([zone_type_id], map: "zone_type_price_zone_type_id_foreign")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model zone_types {
+  id                                String                     @id @db.Char(36)
+  zone_id                           String                     @db.Char(36)
+  type_id                           String                     @db.Char(36)
+  bill_status                       Boolean                    @default(false)
+  transport_type                    zone_types_transport_type?
+  order_number                      String                     @default("1")
+  payment_type                      String
+  admin_commission_type_for_owner   Int?                       @db.TinyInt
+  admin_commission_for_owner        Float                      @default(0.00)
+  admin_commision_type              Int?                       @db.TinyInt
+  admin_commision                   Float                      @default(0.00)
+  service_tax                       Float                      @default(0.00)
+  airport_surge                     Float?
+  support_airport_fee               Boolean                    @default(false)
+  support_outstation                Boolean                    @default(false)
+  admin_commission_type_from_driver Int?                       @db.TinyInt
+  admin_commission_from_driver      Float?
+  active                            Boolean                    @default(true)
+  created_at                        DateTime?                  @db.Timestamp(0)
+  updated_at                        DateTime?                  @db.Timestamp(0)
+  deleted_at                        DateTime?                  @db.Timestamp(0)
+
+  @@index([type_id], map: "zone_types_type_id_foreign")
+  @@index([zone_id], map: "zone_types_zone_id_foreign")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model zones {
+  id                                String                       @id @db.Char(36)
+  company_key                       String?
+  service_location_id               String                       @db.Char(36)
+  name                              String
+  translation_dataset               String?                      @db.Text
+  unit                              zones_unit
+  maximum_distance                  Float                        @default(0.00)
+  maximum_outstation_distance       Float                        @default(0.00)
+  coordinates                       Unsupported("multipolygon")?
+  active                            Boolean                      @default(true)
+  default_vehicle_type              String?                      @db.Char(36)
+  created_at                        DateTime?                    @db.Timestamp(0)
+  updated_at                        DateTime?                    @db.Timestamp(0)
+  lat                               Float                        @default(11.01595600)
+  lng                               Float                        @default(76.96898500)
+  default_vehicle_type_for_delivery String?                      @db.Char(36)
+
+  @@index([service_location_id], map: "zones_service_location_id_foreign")
+}
+
+enum promo_transport_type {
+  taxi
+  delivery
+  both
+}
+
+enum agents_status {
+  active
+  inactive
+  suspended
+}
+
+enum bonus_rules_bonus_type {
+  cash
+  fuel
+}
+
+enum cancellation_reasons_user_type {
+  user
+  driver
+}
+
+enum car_makes_vehicle_make_for {
+  taxi
+  motor_bike
+  truck
+}
+
+enum complaint_titles_user_type {
+  user
+  driver
+  owner
+}
+
+enum onboarding_screen_screen {
+  driver
+  user
+  owner
+}
+
+enum owners_transport_type {
+  taxi
+  delivery
+  both
+}
+
+enum package_types_transport_type {
+  taxi
+  delivery
+  both
+}
+
+enum settings_field {
+  select
+  text
+  file
+  password
+}
+
+enum bonus_tracking_bonus_type {
+  cash
+  fuel
+}
+
+enum cancellation_reasons_transport_type {
+  taxi
+  delivery
+  both
+}
+
+enum car_makes_transport_type {
+  taxi
+  delivery
+  both
+}
+
+enum driver_subscriptions_subscription_type {
+  monthly
+  yearly
+}
+
+enum goods_types_goods_types_for {
+  truck
+  motor_bike
+  both
+}
+
+enum languages_direction {
+  ltr
+  rtl
+}
+
+enum cancellation_reasons_payment_type {
+  free
+  compensate
+}
+
+enum driver_incentive_histories_mode {
+  daily
+  weekly
+}
+
+enum incentives_mode {
+  daily
+  weekly
+}
+
+enum support_ticket_titles_user_type {
+  user
+  driver
+}
+
+enum zone_types_transport_type {
+  taxi
+  delivery
+  both
+}
+
+enum cancellation_reasons_arrival_status {
+  before
+  after
+}
+
+enum faqs_user_type {
+  user
+  driver
+  owner
+  all
+}
+
+enum mobile_builds_team {
+  android
+  ios
+}
+
+enum requests_meta_assign_method {
+  ONE @map("1")
+  TWO @map("2")
+}
+
+enum sos_user_type {
+  admin
+  mobile_users @map("mobile-users")
+}
+
+enum zones_unit {
+  ONE @map("1")
+  TWO @map("2")
+}
+
+enum vehicle_types_trip_dispatch_type {
+  bidding
+  normal
+  both
+}
+
+enum driver_needed_documents_account_type {
+  individual
+  fleet_driver
+  both
+}
+
+enum bonus_tracking_status {
+  in_progress
+  achieved
+  paid
+  not_achieved
+}
+
+enum cancellation_reasons_compensate_from {
+  compensate_from_user
+  compensate_from_driver
+}
+
+enum user_details_gender {
+  male
+  fe_male @map("fe-male")
+  others
+}
+
+enum developers_team {
+  android
+  ios
+  designing
+  server
+  testing
+}
+
+enum requests_transport_type {
+  taxi
+  delivery
+}
+
+enum vehicle_types_is_taxi {
+  taxi
+  delivery
+  both
+}
+
+enum zone_type_price_fee_goes_to {
+  driver
+  admin
+  partially_driver_admin
+}
+
+enum drivers_transport_type {
+  taxi
+  delivery
+  both
+}
+
+enum users_login_by {
+  android
+  ios
+}
+
+enum requests_cancel_method {
+  ZERO  @map("0")
+  ONE   @map("1")
+  TWO   @map("2")
+  THREE @map("3")
+}
+
+enum requests_unit {
+  ONE @map("1")
+  TWO @map("2")
+}
